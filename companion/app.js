@@ -35,6 +35,7 @@
   let currentMemory = 0;
   let pixelMode = false;
   let toastTimer = 0;
+  let hugTimer = 0;
   let messageIndex = 0;
 
   const arrivalMessages = [
@@ -110,6 +111,18 @@
     if (bubble) bubble.textContent = arrivalMessages[messageIndex];
     const rect = $('#arrivalKelvin').getBoundingClientRect();
     burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 11);
+    const hug = $('#arrivalHug');
+    if (hug) {
+      window.clearTimeout(hugTimer);
+      hug.hidden = false;
+      hug.classList.remove('show');
+      void hug.offsetWidth;
+      hug.classList.add('show');
+      hugTimer = window.setTimeout(() => {
+        hug.classList.remove('show');
+        hug.hidden = true;
+      }, 1550);
+    }
   }
 
   function pixelate(image, canvas) {

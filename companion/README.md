@@ -50,7 +50,7 @@ The iPhone Home Screen icon launches the full-screen companion. iOS does not all
 ## Experience flow
 
 1. **Arrival:** rocket entry, transparent pixel-Kelvin running animation, tap reactions.
-2. **Roaming courier:** Kelvin runs around the companion viewport across scenes. On the holiday scene, he throws the selected full-length Christmas or New Year letter onto the screen; closing it animates the letter back to him. In the memories scene, he delivers the selected photograph the same way.
+2. **Roaming courier:** Kelvin runs around the companion viewport across all five scenes. On the holiday scene, he throws the selected full-length Christmas or New Year letter onto the screen; closing it animates the letter back to him. In the memories scene, he delivers the selected photograph the same way.
 3. **Holidays:** separate full-length Christmas 2026 and New Year 2027 letters, each with its own delivery button.
 4. **Memories:** all eleven original photographs, captions, pixel treatment, filmstrip navigation, and Kelvin-delivered large-photo viewer.
 4. **Letter:** a long, direct letter adapted from the birthday project, with a clear statement that Kelvin wants to rebuild the relationship.

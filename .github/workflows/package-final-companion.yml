@@ -1,0 +1,50 @@
+name: Package Final Project Heartbound ZIP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-companion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the latest project
+        uses: actions/checkout@v4
+
+      - name: Verify required app files and original photos
+        run: |
+          test -f companion/index.html
+          test -f companion/styles.css
+          test -f companion/app.js
+          test -f companion/sw.js
+          test -f companion/manifest.webmanifest
+          test -f companion/assets/kelvin-run.png
+          test -f companion/assets/kelvin-heart-offer.gif
+          test -f companion/assets/kelvin-heart-hug.gif
+          test -d companion/assets/photos
+          test "$(find companion/assets/photos -maxdepth 1 -type f -name 'photo-*.webp' | wc -l)" -eq 11
+          ! grep -q 'pixelate(' companion/app.js
+          ! grep -q 'pixelMode' companion/app.js
+
+      - name: Create final upload-ready ZIP
+        run: |
+          mkdir -p dist
+          zip -r dist/Project-Heartbound-New-Year-2027-FINAL.zip companion -x '*/.DS_Store'
+
+      - name: Verify ZIP integrity and file inventory
+        run: |
+          unzip -t dist/Project-Heartbound-New-Year-2027-FINAL.zip
+          unzip -l dist/Project-Heartbound-New-Year-2027-FINAL.zip
+
+      - name: Upload final ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-heartbound-final-new-year-2027
+          path: dist/Project-Heartbound-New-Year-2027-FINAL.zip
+          if-no-files-found: error
+          retention-days: 14

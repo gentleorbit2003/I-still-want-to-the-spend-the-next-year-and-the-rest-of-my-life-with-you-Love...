@@ -1,0 +1,15 @@
+{
+  "name": "Kelvin's Holiday Transmission for Lovey",
+  "short_name": "Kelvin for Lovey",
+  "description": "A Christmas and New Year message, shared memories, and a heartfelt note from Kelvin.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071327",
+  "theme_color": "#071327",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

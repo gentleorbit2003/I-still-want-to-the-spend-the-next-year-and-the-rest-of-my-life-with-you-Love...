@@ -207,7 +207,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 }
 .roaming-kelvin:hover .courier-whisper,.roaming-kelvin:focus-visible .courier-whisper,
 .roaming-kelvin.whispering .courier-whisper{opacity:1}
-.roaming-kelvin.courier-paused{animation-play-state:paused;opacity:0;pointer-events:none}
+.roaming-kelvin.courier-paused{animation-play-state:paused;opacity:1;pointer-events:none}
 .roaming-kelvin.courier-paused .courier-whisper{opacity:0}
 .roaming-kelvin.courier-leaving{animation-play-state:running;filter:drop-shadow(0 0 16px #ffb1d9)}
 .letter-dialog{
@@ -216,7 +216,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   overflow:visible;background:#101b2b;color:#f8eee0;
   box-shadow:0 35px 120px #000d
 }
-.letter-dialog::backdrop{background:#02050be8;backdrop-filter:blur(9px)}
+.letter-dialog::backdrop{background:#02050bd9;backdrop-filter:blur(9px)}
 .letter-sheet{
   position:relative;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;
   padding:clamp(25px,5vw,49px) clamp(22px,6vw,66px) 30px;

@@ -143,7 +143,7 @@
     });
     const courier = $('#roamingKelvin');
     if (courier) {
-      courier.hidden = next === 0;
+      courier.hidden = false;
       courier.classList.remove('whispering');
       if (next === 1) $('#courierWhisper').textContent = 'I brought you a letter. ♡';
       else if (next === 2) $('#courierWhisper').textContent = 'Shall I bring you a memory?';
@@ -173,7 +173,8 @@
     messageIndex = (messageIndex + 1) % arrivalMessages.length;
     const bubble = $('#heroSpeech');
     if (bubble) bubble.textContent = arrivalMessages[messageIndex];
-    const rect = $('#arrivalKelvin').getBoundingClientRect();
+    const courier = $('#roamingKelvin');
+    const rect = courier && !courier.hidden ? courier.getBoundingClientRect() : $('#arrivalKelvin').getBoundingClientRect();
     burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 11);
     const hug = $('#arrivalHug');
     if (hug) {
@@ -344,7 +345,9 @@
   function tapCourier() {
     const courier = $('#roamingKelvin');
     if (courier) courier.classList.add('whispering');
-    if (currentScene === 1) {
+    if (currentScene === 0) {
+      tapKelvin();
+    } else if (currentScene === 1) {
       const nextLetter = courier.dataset.nextLetter || 'christmas';
       deliverLetter(nextLetter);
       courier.dataset.nextLetter = nextLetter === 'christmas' ? 'newyear' : 'christmas';

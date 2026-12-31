@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'kelvin-holiday-transmission-v4';
+const CACHE_NAME = 'kelvin-holiday-transmission-v5';
 const PHOTOS = Array.from({ length: 11 }, (_, index) =>
   './assets/photos/photo-' + String(index + 1).padStart(2, '0') + '.webp'
 );

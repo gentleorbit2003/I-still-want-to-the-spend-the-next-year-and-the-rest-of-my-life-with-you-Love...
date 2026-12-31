@@ -387,6 +387,9 @@
     $('[data-deliver-letter]').forEach((button) => button.addEventListener('click', () => deliverLetter(button.dataset.deliverLetter)));
     $('#roamingKelvin').addEventListener('click', tapCourier);
     $('#letterDialog').addEventListener('close', () => $('#roamingKelvin').classList.remove('courier-paused'));
+
+    $('#letterDialog').addEventListener('cancel', (event) => { event.preventDefault(); closeLetterDialog(); });
+    $('#photoDialog').addEventListener('cancel', (event) => { event.preventDefault(); closePhotoDialog(); });
     $('#photoDialog').addEventListener('close', () => $('#roamingKelvin').classList.remove('courier-paused'));
     $('#timeButton').addEventListener('click', () => {
       const response = $('#timeResponse');

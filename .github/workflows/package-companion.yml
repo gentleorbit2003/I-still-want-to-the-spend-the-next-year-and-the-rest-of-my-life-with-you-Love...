@@ -1,0 +1,40 @@
+name: Package Project Heartbound
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-companion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v4
+
+      - name: Create the upload-ready ZIP
+        run: |
+          test -f companion/index.html
+          test -f companion/styles.css
+          test -f companion/app.js
+          test -f companion/manifest.webmanifest
+          test -d companion/assets/photos
+          mkdir -p dist
+          zip -r dist/Project-Heartbound-New-Year-2027.zip companion -x '*/.DS_Store'
+
+      - name: Verify ZIP contents
+        run: |
+          unzip -t dist/Project-Heartbound-New-Year-2027.zip
+          unzip -l dist/Project-Heartbound-New-Year-2027.zip
+
+      - name: Publish ZIP as a downloadable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-heartbound-new-year-2027
+          path: dist/Project-Heartbound-New-Year-2027.zip
+          if-no-files-found: error
+          retention-days: 14

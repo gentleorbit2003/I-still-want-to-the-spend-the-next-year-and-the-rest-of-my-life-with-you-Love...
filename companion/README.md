@@ -31,12 +31,15 @@ There is **no separate root-level assets folder to upload**. The original photog
 
 ## Publish with GitHub Pages
 
-1. Upload the complete `companion/` folder to the root of the new repository.
-2. Make sure the `companion/assets/photos/` directory contains all eleven WebP files.
-3. Commit the files to `main`.
-4. Open **Settings → Pages**.
-5. Under Build and deployment, choose **Deploy from a branch**, select `main` and `/(root)`, then save.
-6. After the Pages deployment completes, visit `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/companion/`.
+**For the existing Project Heartbound repository:** the updated `companion/` folder and its assets are already committed to `main`. You do not need to upload the ZIP or upload the same files again. Configure Pages as follows:
+
+1. Open the repository on GitHub and select **Settings**.
+2. In the sidebar, select **Pages**.
+3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+4. Select branch `main` and folder `/(root)`, then click **Save**.
+5. Once the Pages deployment finishes, open `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/companion/`.
+
+**For a new repository:** extract the ZIP, upload the entire `companion/` folder to the repository root, commit it to `main`, and then follow steps 1–5 above.
 
 ## iPhone installation
 
@@ -49,12 +52,12 @@ The iPhone Home Screen icon launches the full-screen companion. iOS does not all
 
 ## Experience flow
 
-1. **Arrival:** rocket entry, transparent pixel-Kelvin running animation, tap reactions.
+1. **Arrival:** rocket entry, transparent pixel-Kelvin running animation, and tap reactions.
 2. **Roaming courier:** Kelvin runs around the companion viewport across all five scenes. On the holiday scene, he throws the selected full-length Christmas or New Year letter onto the screen; closing it animates the letter back to him. In the memories scene, he delivers the selected photograph the same way.
 3. **Holidays:** separate full-length Christmas 2026 and New Year 2027 letters, each with its own delivery button.
-4. **Memories:** all eleven original photographs, captions, filmstrip navigation, and Kelvin-delivered large-photo viewer. The photographs are displayed as their original image files, without pixel filters or animated image effects.
-4. **Letter:** a long, direct letter adapted from the birthday project, with a clear statement that Kelvin wants to rebuild the relationship.
-5. **Question:** transparent animated portrait offering a heart, with Facebook and Messenger buttons and a respectful “I need more time” response.
+4. **Memories:** all eleven original photographs, captions, filmstrip navigation, and Kelvin-delivered photo viewer. Photographs are shown unaltered, without pixel filters or animated image effects.
+5. **Letter:** a long, direct letter adapted from the birthday project, with a clear statement that Kelvin wants to rebuild the relationship.
+6. **Question:** transparent animated portrait offering a heart, with Facebook and Messenger buttons and a respectful “I need more time” response.
 
 ## Existing profile links
 

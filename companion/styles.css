@@ -169,3 +169,110 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 }
 @media(max-height:700px) and (min-width:681px){.scene-panel{padding-top:14px}.scene-arrival.active{grid-template-rows:1fr auto}.arrival-stage{height:53vh;min-height:310px}.arrival-copy h1{font-size:clamp(40px,5.1vw,67px)}.holiday-card{min-height:320px}.portrait-side{height:48vh;min-height:320px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.arrival-kelvin{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+
+/* PROJECT HEARTBOUND — roaming courier and delivered keepsakes */
+.letter-delivery-button{
+  position:absolute;left:31px;right:31px;bottom:62px;z-index:4;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:39px;padding:9px 12px;border:1px solid #f4d59b8a;border-radius:24px;
+  background:linear-gradient(110deg,#1a354cdd,#55304ddd);
+  color:#fff3dc;font-size:8px;font-weight:900;letter-spacing:.12em;
+  cursor:pointer;box-shadow:0 8px 24px #0005;transition:transform .2s,border-color .2s,box-shadow .2s
+}
+.letter-delivery-button span{font-size:16px;color:#ffdfaa}
+.letter-delivery-button:hover{transform:translateY(-2px);border-color:#ffe3aa;box-shadow:0 10px 28px #0008,0 0 18px #f5c98d22}
+.newyear-delivery{border-color:#f0c6ed8a;background:linear-gradient(110deg,#243b62ed,#58305ddd)}
+.newyear-delivery span{color:#ffd4f0}
+.holiday-card{padding-bottom:112px}
+.holiday-signoff{bottom:19px}
+.roaming-kelvin{
+  --courier-size:clamp(70px,10vw,104px);
+  position:absolute;z-index:42;left:12px;top:76%;
+  width:var(--courier-size);height:var(--courier-size);
+  display:block;padding:0;border:0;background:transparent;cursor:pointer;
+  filter:drop-shadow(0 8px 15px #0009);
+  animation:courier-route 30s linear infinite;
+  -webkit-tap-highlight-color:transparent
+}
+.roaming-kelvin[hidden]{display:none}
+.roaming-kelvin .runner-sprite{width:100%;height:100%;transform-origin:center}
+.roaming-kelvin:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:50%}
+.courier-whisper{
+  position:absolute;left:50%;bottom:87%;transform:translateX(-50%);
+  width:max-content;max-width:180px;padding:8px 11px;border:1px solid #ffcfdf7a;
+  border-radius:16px 16px 4px 16px;background:#0a1830ed;color:#fff1f7;
+  font:italic 11px Georgia,serif;box-shadow:0 8px 24px #0008;
+  opacity:0;pointer-events:none;transition:opacity .25s
+}
+.roaming-kelvin:hover .courier-whisper,.roaming-kelvin:focus-visible .courier-whisper,
+.roaming-kelvin.whispering .courier-whisper{opacity:1}
+.roaming-kelvin.courier-paused{animation-play-state:paused;opacity:0;pointer-events:none}
+.roaming-kelvin.courier-paused .courier-whisper{opacity:0}
+.roaming-kelvin.courier-leaving{animation-play-state:running;filter:drop-shadow(0 0 16px #ffb1d9)}
+.letter-dialog{
+  width:min(92vw,760px);max-width:760px;max-height:88dvh;
+  margin:auto;padding:0;border:1px solid #e6c994a6;border-radius:19px;
+  overflow:visible;background:#101b2b;color:#f8eee0;
+  box-shadow:0 35px 120px #000d
+}
+.letter-dialog::backdrop{background:#02050be8;backdrop-filter:blur(9px)}
+.letter-sheet{
+  position:relative;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;
+  padding:clamp(25px,5vw,49px) clamp(22px,6vw,66px) 30px;
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 93% 4%,#edc78322,transparent 27%),
+    linear-gradient(145deg,#fff8e9,#f0e3cc 74%,#e7d6b8);
+  color:#273247;
+  scrollbar-width:thin;scrollbar-color:#a48d6b transparent
+}
+.letter-postmark{
+  display:inline-flex;padding:7px 10px;border:1px solid #ad8157a1;border-radius:3px;
+  color:#936640;font-size:8px;font-weight:900;letter-spacing:.19em;transform:rotate(-2deg)
+}
+.letter-date{margin-top:22px;color:#9a7656;font-size:9px;font-weight:850;letter-spacing:.17em}
+.letter-sheet h2{
+  margin:14px 0 22px;color:#26364a;
+  font:500 clamp(29px,5vw,43px)/1.08 Georgia,serif
+}
+.delivery-letter-body p{
+  margin:0 0 17px;color:#394354;
+  font:400 clamp(14px,1.65vw,16px)/1.82 Georgia,serif;
+  white-space:normal
+}
+.delivery-letter-signoff{
+  margin-top:28px;padding-top:19px;border-top:1px solid #a58a6866;
+  color:#815e40;font:italic 17px/1.6 Georgia,serif
+}
+.delivery-letter-signoff strong{display:block;margin-top:8px;font:700 19px Georgia,serif;color:#26364a}
+.letter-footer-mark{margin-top:30px;text-align:center;color:#9c8061;font-size:8px;font-weight:900;letter-spacing:.17em}
+.letter-footer-mark span{color:#c65c7b}
+.letter-close{position:sticky;top:9px;float:right;z-index:3;margin:8px 8px -48px 0;background:#26364a;color:#fff;box-shadow:0 3px 12px #0003}
+.photo-dialog{transform-origin:center}
+.photo-dialog.delivering,.letter-sheet.delivering{will-change:transform,opacity}
+@keyframes courier-route{
+  0%{left:12px;top:76%;transform:scaleX(1)}
+  23%{left:calc(100% - var(--courier-size) - 12px);top:76%;transform:scaleX(1)}
+  24%{left:calc(100% - var(--courier-size) - 12px);top:76%;transform:scaleX(-1)}
+  48%{left:calc(100% - var(--courier-size) - 12px);top:13%;transform:scaleX(-1)}
+  49%{left:calc(100% - var(--courier-size) - 12px);top:13%;transform:scaleX(-1)}
+  73%{left:12px;top:13%;transform:scaleX(-1)}
+  74%{left:12px;top:13%;transform:scaleX(1)}
+  98%{left:12px;top:76%;transform:scaleX(1)}
+  100%{left:12px;top:76%;transform:scaleX(1)}
+}
+@media(max-width:680px){
+  .holiday-card{min-height:390px;padding:24px 21px 112px}
+  .letter-delivery-button{left:21px;right:21px;bottom:61px;min-height:43px;font-size:7px;letter-spacing:.08em}
+  .holiday-signoff{left:21px;right:21px;font-size:10px}
+  .roaming-kelvin{--courier-size:76px;top:79%}
+  .courier-whisper{font-size:10px;max-width:150px}
+  .letter-dialog{width:calc(100vw - 22px);max-height:89dvh;border-radius:14px}
+  .letter-sheet{max-height:89dvh;padding:29px 22px 24px;border-radius:13px}
+  .delivery-letter-body p{font-size:14px;line-height:1.77;margin-bottom:15px}
+  .letter-sheet h2{font-size:30px;margin-bottom:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  .roaming-kelvin{animation:none;left:12px;top:76%}
+}

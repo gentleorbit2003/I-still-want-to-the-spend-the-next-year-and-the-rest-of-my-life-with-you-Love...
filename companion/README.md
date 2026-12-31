@@ -1,6 +1,6 @@
 # Kelvin's Holiday Transmission — Lovey Edition ❤️🚀
 
-A cinematic, full-screen iPhone web companion for Christmas 2026 and New Year 2027. It opens as an interactive mission console rather than a conventional scrolling website: a rocket arrival, a transparent pixel Kelvin character, two holiday greetings, an 11-photo memory archive with original/pixel modes, a long personal letter, and a direct reconnection invitation.
+A cinematic, full-screen iPhone web companion for Christmas 2026 and New Year 2027. It opens as an interactive mission console rather than a conventional scrolling website: a rocket arrival, a transparent pixel Kelvin character, two holiday greetings, an 11-photo memory archive with unaltered original photographs, a long personal letter, and a direct reconnection invitation.
 
 ## Self-contained folder layout
 
@@ -52,7 +52,7 @@ The iPhone Home Screen icon launches the full-screen companion. iOS does not all
 1. **Arrival:** rocket entry, transparent pixel-Kelvin running animation, tap reactions.
 2. **Roaming courier:** Kelvin runs around the companion viewport across all five scenes. On the holiday scene, he throws the selected full-length Christmas or New Year letter onto the screen; closing it animates the letter back to him. In the memories scene, he delivers the selected photograph the same way.
 3. **Holidays:** separate full-length Christmas 2026 and New Year 2027 letters, each with its own delivery button.
-4. **Memories:** all eleven original photographs, captions, pixel treatment, filmstrip navigation, and Kelvin-delivered large-photo viewer.
+4. **Memories:** all eleven original photographs, captions, filmstrip navigation, and Kelvin-delivered large-photo viewer. The photographs are displayed as their original image files, without pixel filters or animated image effects.
 4. **Letter:** a long, direct letter adapted from the birthday project, with a clear statement that Kelvin wants to rebuild the relationship.
 5. **Question:** transparent animated portrait offering a heart, with Facebook and Messenger buttons and a respectful “I need more time” response.
 
@@ -65,4 +65,4 @@ The iPhone Home Screen icon launches the full-screen companion. iOS does not all
 
 The companion has no analytics, tracking, login, or response-submission service. The “I need more time” button displays a local message only. If this repository is public, the 11 photographs are publicly accessible as part of the project; keep the repository public only if both people are comfortable with that.
 
-The transparent character GIFs and pixel sprite are stored as image assets. The browser-generated pixel view of each memory does not modify the original photographs.
+The transparent character GIFs and pixel sprite are stored as image assets. The memory gallery displays the original photograph files directly. The photo delivery transition moves the viewer into place; it does not animate or alter the photograph itself.

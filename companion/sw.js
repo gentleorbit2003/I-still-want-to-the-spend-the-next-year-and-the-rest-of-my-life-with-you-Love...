@@ -1,14 +1,14 @@
 'use strict';
 
-const CACHE_NAME = 'kelvin-lovey-holiday-2027-v1';
+const CACHE_NAME = 'kelvin-holiday-transmission-v2';
+const PHOTOS = Array.from({ length: 11 }, (_, index) =>
+  './assets/photos/photo-' + String(index + 1).padStart(2, '0') + '.webp'
+);
 const LOCAL_FILES = [
   './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './assets/kelvin-run.png', './assets/kelvin-heart-offer.gif', './assets/kelvin-heart-hug.gif',
   './assets/icon-192.png', './assets/icon-512.png', './assets/apple-touch-icon.png',
-  '../assets/photos/photo-01.webp', '../assets/photos/photo-02.webp', '../assets/photos/photo-03.webp',
-  '../assets/photos/photo-04.webp', '../assets/photos/photo-05.webp', '../assets/photos/photo-06.webp',
-  '../assets/photos/photo-07.webp', '../assets/photos/photo-08.webp', '../assets/photos/photo-09.webp',
-  '../assets/photos/photo-10.webp', '../assets/photos/photo-11.webp'
+  ...PHOTOS
 ];
 
 self.addEventListener('install', (event) => {
@@ -23,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key.startsWith('kelvin-lovey-holiday-') && key !== CACHE_NAME)
+      keys.filter((key) => key.startsWith('kelvin-holiday-transmission-') && key !== CACHE_NAME)
         .map((key) => caches.delete(key))
     ))
   );

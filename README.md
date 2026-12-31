@@ -1,15 +1,20 @@
-# Kelvin's Holiday Transmission for Lovey ❤️
+# Kelvin's Holiday Transmission for Lovey ❤️🚀
 
-This bundle upgrades the earlier iPhone companion into a Christmas 2026 + New Year 2027 experience, built around Kelvin's transparent pixel animations, the 11 real shared-memory photos already in the birthday repository, photo-to-pixel transformations, a personal letter, and a sincere reconnection question.
+A personal, immersive Christmas 2026 + New Year 2027 companion by Kelvin.
 
-**Start here:** read [`UPLOAD_AND_SEND_GUIDE.txt`](UPLOAD_AND_SEND_GUIDE.txt), then upload the included `companion/` folder to the root of `gentleorbit2003/to-my-lovey-evanie`.
+## Start here
 
-The companion is designed to be served from:
+The complete experience is inside **[`companion/`](companion/)**. It is a full-screen, five-scene iPhone web app with:
+- A cinematic rocket entrance and transparent animated Kelvin character.
+- Christmas and New Year greetings.
+- Eleven shared photographs, with original and browser-generated pixel views.
+- A substantial personal letter.
+- A romantic second-chance question with Facebook and Messenger links.
 
-`https://gentleorbit2003.github.io/to-my-lovey-evanie/companion/`
+**All required photos, animations, and icons are inside `companion/assets/`.** There is no separate root-level `assets` folder to upload.
 
-The URL is not live until the folder has been committed and GitHub Pages has deployed it.
+After enabling GitHub Pages from `main` and `/(root)`, open:
 
-The companion reuses the original birthday repository photos at `../assets/photos/photo-01.webp` through `photo-11.webp`. It does not duplicate those photographs in this ZIP. The exact Facebook and Messenger destinations from the existing birthday site's configuration are included in the reconnection section.
+`https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/companion/`
 
-See [`REVISION_NOTES.md`](REVISION_NOTES.md) for a full list of improvements and [`companion/README.md`](companion/README.md) for technical notes.
+See [companion/README.md](companion/README.md) for the complete publishing and iPhone installation guide.

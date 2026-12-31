@@ -3,180 +3,198 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071327">
-  <meta name="description" content="A little Christmas and New Year transmission, a collection of shared memories, and a sincere question from Kelvin to Lovey.">
+  <meta name="theme-color" content="#050914">
+  <meta name="description" content="A cinematic Christmas and New Year transmission from Kelvin to Lovey, with shared memories and a heartfelt letter.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Kelvin for Lovey">
+  <meta name="apple-mobile-web-app-title" content="Kelvin ♥ Lovey">
   <meta name="color-scheme" content="dark">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
-  <title>A Transmission for Lovey | Kelvin</title>
+  <title>Kelvin ♥ Lovey — Holiday Transmission</title>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to the message</a>
-  <div class="starfield" aria-hidden="true"></div>
-  <div class="ambient-orbit orbit-one" aria-hidden="true"></div>
-  <div class="ambient-orbit orbit-two" aria-hidden="true"></div>
+  <div class="space-backdrop" aria-hidden="true">
+    <div class="space-grid"></div><div class="nebula nebula-a"></div><div class="nebula nebula-b"></div>
+    <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+    <div class="star-dust"></div>
+  </div>
   <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
 
-  <main class="app-shell" id="top">
-    <header class="topbar">
-      <a class="brand" href="#top" aria-label="Return to the beginning">
-        <span class="brand-mark">K<span>♥</span>L</span>
-        <span class="brand-copy"><b>MISSION: LOVey</b><small>PERSONAL TRANSMISSION · 2026—2027</small></span>
-      </a>
-      <button class="soundless-menu" id="menuToggle" aria-expanded="false" aria-controls="mainNav" type="button">MENU <span>☰</span></button>
-      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-        <a href="#holidays">HOLIDAYS</a>
-        <a href="#memories">OUR MOMENTS</a>
-        <a href="#letter">MY LETTER</a>
-        <a href="#question">ONE QUESTION</a>
-      </nav>
-    </header>
+  <header class="mission-bar">
+    <div class="mission-brand">
+      <span class="brand-chip">K<span>♥</span>L</span>
+      <span><b>PROJECT HEARTBOUND</b><small>PERSONAL TRANSMISSION · 2026—2027</small></span>
+    </div>
+    <div class="mission-status"><i></i><span id="signalLabel">SIGNAL ACQUIRED</span><b id="sceneReadout">01 / 05</b></div>
+  </header>
 
-    <section class="hero" aria-labelledby="heroTitle">
-      <div class="hero-grid-lines" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <div class="signal-tag"><span class="signal-dot"></span> INCOMING TRANSMISSION · RECEIVER: LOVEY</div>
-        <p class="eyebrow">A LITTLE CHRISTMAS & NEW YEAR SURPRISE</p>
-        <h1 id="heroTitle">I found a way<br>to <em>reach you.</em></h1>
-        <p class="hero-lead">A tiny piece of me, launched across the stars, carrying our memories and a message I have wanted to tell you.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#holidays">Open the transmission <span aria-hidden="true">↘</span></a>
-          <button class="button button-quiet" id="replayArrival" type="button">Replay my entrance <span aria-hidden="true">↻</span></button>
-        </div>
-        <div class="hero-signature"><span class="signature-line"></span><span>made by Kelvin, with care</span></div>
+  <main class="mission-viewport" id="missionViewport">
+    <section class="scene-panel scene-arrival active" id="scene-arrival" data-scene="0" aria-labelledby="arrivalTitle">
+      <div class="arrival-copy">
+        <div class="alert-strip"><span class="alert-pulse"></span> INCOMING TRANSMISSION <span class="alert-divider">/</span> RECEIVER: LOVEY</div>
+        <p class="eyebrow">AEROSPACE ENGINEER · PERSONAL DELIVERY</p>
+        <h1 id="arrivalTitle">KELVIN HAS<br><em>ENTERED YOUR ORBIT.</em></h1>
+        <p class="arrival-lead">A little rocket. A familiar face. Eleven memories. And one message I have carried across every distance between us.</p>
+        <div class="arrival-coordinates"><span>ORIGIN <b>DAVAO · EARTH</b></span><span>DESTINATION <b>YOUR HEART ♥</b></span></div>
       </div>
 
-      <div class="launch-stage" id="launchStage" aria-label="Kelvin arriving in a small rocket">
-        <div class="hud hud-top"><span class="hud-blink"></span> AEROSPACE ENGINEER DETECTED <b>● ONLINE</b></div>
-        <div class="planet planet-large" aria-hidden="true"></div>
-        <div class="planet planet-small" aria-hidden="true"></div>
-        <div class="orbit-ring" aria-hidden="true"></div>
+      <div class="arrival-stage" id="launchStage" aria-label="Kelvin arriving in a rocket">
+        <div class="portal portal-one"></div><div class="portal portal-two"></div>
+        <div class="planet planet-one"></div><div class="planet planet-two"></div>
         <div class="rocket-wrap" id="rocketWrap" aria-hidden="true">
-          <svg class="rocket-svg" viewBox="0 0 130 220" role="img" aria-label="A small retro rocket">
+          <svg class="rocket-svg" viewBox="0 0 150 245" role="img" aria-label="A retro aerospace rocket">
             <defs>
-              <linearGradient id="rocketBody" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff3d5"/><stop offset=".55" stop-color="#dce8f7"/><stop offset="1" stop-color="#849dbd"/></linearGradient>
-              <linearGradient id="flame" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff8bd"/><stop offset=".5" stop-color="#ffb04e"/><stop offset="1" stop-color="#f04a55"/></linearGradient>
+              <linearGradient id="rocketShell" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff4dc"/><stop offset=".52" stop-color="#cbdff1"/><stop offset="1" stop-color="#7189aa"/></linearGradient>
+              <linearGradient id="rocketFire" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff9c9"/><stop offset=".48" stop-color="#ffc05c"/><stop offset="1" stop-color="#ef526b"/></linearGradient>
             </defs>
-            <path class="flame flame-outer" d="M49 146 Q65 209 81 146 L73 184 Q65 202 57 184Z" fill="url(#flame)"/>
-            <path class="flame flame-inner" d="M58 145 Q65 184 72 145 L68 177 L62 177Z" fill="#fff3d0"/>
-            <path d="M25 117 Q15 145 6 154 Q26 159 43 141Z" fill="#d94c5b" stroke="#101a32" stroke-width="5"/>
-            <path d="M105 117 Q115 145 124 154 Q104 159 87 141Z" fill="#d94c5b" stroke="#101a32" stroke-width="5"/>
-            <path d="M65 7 C35 30 28 57 28 105 L28 143 Q65 164 102 143 L102 105 C102 57 95 30 65 7Z" fill="url(#rocketBody)" stroke="#0c1630" stroke-width="6"/>
-            <path d="M65 10 C53 25 48 36 45 52 L85 52 C82 36 77 25 65 10Z" fill="#dc4755" stroke="#0c1630" stroke-width="4"/>
-            <circle cx="65" cy="87" r="22" fill="#203958" stroke="#f3ca86" stroke-width="7"/>
-            <circle cx="65" cy="87" r="13" fill="#8cc8e2" opacity=".9"/>
-            <path d="M57 79 Q65 70 73 79" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-            <path d="M43 131 H87" stroke="#8b9cb6" stroke-width="5" stroke-linecap="round"/>
-            <path d="M48 144 H82" stroke="#e1b86d" stroke-width="5" stroke-linecap="round"/>
-            <path d="M55 149 L65 163 L75 149" fill="#162642"/>
+            <path d="M57 164 Q75 250 93 164 L84 211 Q75 229 66 211Z" fill="url(#rocketFire)" class="flame-outer"/>
+            <path d="M68 164 Q75 213 82 164 L78 202 H72Z" fill="#fff8d4" class="flame-inner"/>
+            <path d="M34 132 Q17 164 10 176 Q33 177 53 153Z" fill="#d94c67" stroke="#111b31" stroke-width="6"/>
+            <path d="M116 132 Q133 164 140 176 Q117 177 97 153Z" fill="#d94c67" stroke="#111b31" stroke-width="6"/>
+            <path d="M75 7 C42 34 34 69 34 117 V159 Q75 181 116 159 V117 C116 69 108 34 75 7Z" fill="url(#rocketShell)" stroke="#111b31" stroke-width="7"/>
+            <path d="M75 11 C61 26 55 40 51 57 H99 C95 40 89 26 75 11Z" fill="#d94c67" stroke="#111b31" stroke-width="5"/>
+            <circle cx="75" cy="97" r="27" fill="#162e4b" stroke="#e8c98e" stroke-width="8"/>
+            <circle cx="75" cy="97" r="16" fill="#83cce7"/><path d="M64 88 Q75 77 86 88" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <path d="M49 142 H101" stroke="#8ca1b8" stroke-width="6" stroke-linecap="round"/>
+            <path d="M54 158 H96" stroke="#edc17e" stroke-width="5" stroke-linecap="round"/>
+            <path d="M65 163 L75 178 L85 163" fill="#182843"/>
           </svg>
-          <span class="rocket-spark spark-a">✦</span><span class="rocket-spark spark-b">✧</span>
+          <span class="rocket-mark">K♥L</span>
         </div>
-        <button class="arrival-kelvin" id="arrivalKelvin" type="button" aria-label="Tap Kelvin for a message">
-          <span class="avatar-runner" aria-hidden="true"></span>
-          <span class="arrival-trail" aria-hidden="true"></span>
-        </button>
-        <div class="launch-cloud cloud-one" aria-hidden="true"></div>
-        <div class="launch-cloud cloud-two" aria-hidden="true"></div>
-        <div class="hud hud-bottom"><span>TRAJECTORY: HEARTBOUND</span><span>DESTINATION: YOU ♥</span></div>
-        <div class="hero-speech" id="heroSpeech" role="status" aria-live="polite">Surprise, Lovey. I made it. ❤️</div>
-        <span class="floating-star star-a">✦</span><span class="floating-star star-b">✧</span><span class="floating-star star-c">✦</span>
+        <button class="arrival-kelvin" id="arrivalKelvin" type="button" aria-label="Tap Kelvin to hear a message"><span class="runner-sprite"></span></button>
+        <div class="arrival-caption" id="heroSpeech">SURPRISE, LOVEY. I'M HERE. ❤️</div>
+        <div class="launch-trail"></div>
+        <div class="launch-hud hud-top"><span>FLIGHT STATUS</span><b>♥ HEARTBOUND / NOMINAL</b></div>
+        <div class="launch-hud hud-bottom"><span>PAYLOAD: MEMORIES + LOVE</span><span>MISSION 001</span></div>
+        <button class="replay-launch" id="replayArrival" type="button" aria-label="Replay rocket arrival">↻ REPLAY ARRIVAL</button>
       </div>
-      <div class="scroll-prompt"><span></span> SCROLL TO OPEN YOUR MESSAGE</div>
+      <div class="arrival-bottom">
+        <span class="arrival-signature">DESIGNED & DELIVERED BY KELVIN JUSON</span>
+        <button class="primary-action" id="openTransmission" type="button">OPEN THE TRANSMISSION <span>↗</span></button>
+      </div>
     </section>
 
-    <section class="holiday-section section" id="holidays">
-      <div class="section-heading">
-        <div><span class="section-index">01 / TWO LITTLE GREETINGS</span><h2>For the season<br><em>and the year ahead.</em></h2></div>
-        <p>Two wishes, one from Christmas and one for the beginning of 2027. Both sent with love, and with no expectation attached.</p>
+    <section class="scene-panel scene-holidays" id="scene-holidays" data-scene="1" aria-labelledby="holidayTitle" hidden>
+      <div class="scene-heading">
+        <span class="scene-kicker">01 / TWO MOMENTS, ONE HEART</span>
+        <h2 id="holidayTitle">MERRY CHRISTMAS.<br><em>HAPPY NEW YEAR, LOVEY.</em></h2>
+        <p>Two greetings for the close of one year and the beginning of another—both written with you in mind.</p>
       </div>
       <div class="holiday-grid">
         <article class="holiday-card christmas-card">
-          <div class="holiday-art" aria-hidden="true"><span class="snowflake snowflake-one">❄</span><span class="snowflake snowflake-two">✧</span><span class="tree-emoji">🎄</span><span class="gift-emoji">🎁</span></div>
-          <div class="holiday-label"><span>DECEMBER 25, 2026</span><span class="label-dot"></span><span>CHRISTMAS</span></div>
+          <div class="holiday-emblem">✦<span>🎄</span>✦</div>
+          <div class="holiday-meta">DECEMBER 25, 2026 <i></i> CHRISTMAS</div>
           <h3>Merry Christmas,<br><em>my Lovey.</em></h3>
-          <p>I hope Christmas brought you warmth, peace, and little reasons to smile. I wish I could have shared the day beside you, but I wanted to send a small reminder that you are still someone very special to me.</p>
-          <div class="holiday-signoff">A warm hug from my corner of the universe. <b>♡</b></div>
+          <p>I hope your Christmas was filled with warmth, peace, and little reasons to smile. I wish I could have been beside you, sharing the simple things that make the season feel special. Even from a distance, I wanted you to receive something made with care—and a reminder that you remain deeply important to me.</p>
+          <div class="holiday-signoff">A warm embrace from my corner of the universe. <b>♡</b></div>
+          <div class="snow-layer" aria-hidden="true">❄　✧　❄　·　✦</div>
         </article>
         <article class="holiday-card newyear-card">
-          <div class="firework firework-one" aria-hidden="true"></div><div class="firework firework-two" aria-hidden="true"></div><div class="firework firework-three" aria-hidden="true"></div>
-          <div class="holiday-label"><span>JANUARY 01, 2027</span><span class="label-dot"></span><span>NEW YEAR</span></div>
+          <div class="firework-art firework-a"></div><div class="firework-art firework-b"></div><div class="firework-art firework-c"></div>
+          <div class="holiday-meta">JANUARY 01, 2027 <i></i> NEW YEAR</div>
           <h3>Happy New Year,<br><em>Lovey Evanie.</em></h3>
-          <p>May 2027 be gentle with you. May it bring you growth, good health, new adventures, and the kind of happiness that feels peaceful and real. And if life gives us room, I hope we can make a few new memories too.</p>
-          <div class="newyear-countdown" id="newYearStatus"><span class="countdown-kicker">A NEW CHAPTER BEGINS</span><strong>2027</strong><small>Here's to kinder days ahead. ✦</small></div>
-          <div class="holiday-signoff">Wishing you a beautiful year, whatever it holds. <b>✧</b></div>
+          <p>May 2027 bring you good health, growth, new adventures, answered prayers, and the happiness you deserve. I hope you achieve the dreams you have been working toward and feel proud of the person you are becoming. I am welcoming this year with a clear heart and a sincere intention to make better memories with you.</p>
+          <div class="year-display" id="newYearStatus"><small>THE NEXT CHAPTER</small><strong>2027</strong><span>A year for courage, growth, and new beginnings. ✦</span></div>
+          <div class="holiday-signoff">May the year ahead be gentle with you. <b>✧</b></div>
         </article>
       </div>
+      <div class="scene-controls"><button class="ghost-action" data-prev type="button">← BACK</button><button class="primary-action" data-next type="button">REVISIT OUR MEMORIES <span>↗</span></button></div>
     </section>
 
-    <section class="memories-section section" id="memories">
-      <div class="section-heading memories-heading">
-        <div><span class="section-index">02 / OUR LITTLE TIME CAPSULE</span><h2>Some moments<br><em>still feel close.</em></h2></div>
-        <p>These are the real photographs and the words I wrote for them in the birthday garden. Open each memory in its original form, or switch it into a tiny pixel-world version.</p>
+    <section class="scene-panel scene-memories" id="scene-memories" data-scene="2" aria-labelledby="memoriesTitle" hidden>
+      <div class="scene-heading memories-heading">
+        <span class="scene-kicker">02 / THE ARCHIVE OF US · 11 ORIGINAL MOMENTS</span>
+        <h2 id="memoriesTitle">NOT JUST PHOTOGRAPHS.<br><em>PIECES OF OUR STORY.</em></h2>
+        <p>These are the places, adventures, and little moments I still remember. View each photograph as it happened, then switch it into a pixel memory.</p>
       </div>
-      <div class="memory-toolbar"><span><i class="toolbar-dot"></i> 11 MOMENTS · ORIGINAL PHOTOS</span><span>SELECT ORIGINAL / PIXEL MODE</span></div>
-      <div class="memory-grid" id="memoryGrid" aria-live="polite"></div>
-      <p class="memory-footnote"><span>✦</span> Pixel mode is made live from the original photo in your browser; it does not replace or alter the original file.</p>
-    </section>
-
-    <section class="letter-section section" id="letter">
-      <div class="letter-stamp">PRIVATE TRANSMISSION<br><b>FROM KELVIN ♡</b></div>
-      <div class="letter-content">
-        <span class="section-index">03 / BEFORE THE YEAR TURNS</span>
-        <h2>A letter I wanted<br><em>you to have.</em></h2>
-        <p class="letter-greeting">Lovey,</p>
-        <p>As Christmas passes and a new year begins, I find myself thinking about the moments we shared and the person you are becoming. I am grateful for the memories, even the ordinary little ones, because they were part of a chapter that meant a great deal to me.</p>
-        <p>I know that missing what we had does not erase the things that were difficult, and I do not want to pretend that a message or a gift can fix everything. If we ever choose to try again, I would want us to listen better, be more patient, communicate more honestly, and build something healthier one step at a time.</p>
-        <p>I still care about you. I still wish good things for you. And I wanted to be honest about the hope I carry, while leaving the choice entirely in your hands.</p>
-        <p class="letter-signoff">With love and sincerity,<br><strong>Kelvin</strong> <span>♡</span></p>
+      <div class="memory-console">
+        <div class="memory-count"><span class="live-dot"></span><b id="memoryCount">01 / 11</b><small>MEMORY ARCHIVE</small></div>
+        <div class="memory-frame" id="memoryFrame">
+          <img id="memoryPhoto" class="memory-photo" src="./assets/photos/photo-01.webp" alt="A shared memory" fetchpriority="high">
+          <canvas id="memoryCanvas" class="memory-canvas" aria-label="Pixel-art treatment of this memory" hidden></canvas>
+          <div class="memory-frame-overlay"></div>
+          <div class="frame-stamp" id="frameStamp">ORIGINAL CAPTURE</div>
+          <button class="zoom-photo" id="openMemory" type="button" aria-label="View photograph larger">⤢</button>
+        </div>
+        <div class="memory-details">
+          <div class="memory-copy"><span id="memoryCategory" class="memory-category">A THOUGHTFUL LITTLE SURPRISE</span><h3 id="memoryTitle">The flowers for my hard hatting.</h3><p id="memoryCaption">The flowers you bought me for my hard hatting as a PhilSA intern. I still remember how much that gesture meant to me, Love. ♡</p></div>
+          <div class="memory-actions"><div class="mode-switch" role="group" aria-label="Photograph display mode"><button id="originalMode" class="mode-button selected" type="button" aria-pressed="true">ORIGINAL</button><button id="pixelMode" class="mode-button" type="button" aria-pressed="false">PIXEL MEMORY</button></div><div class="memory-arrows"><button id="memoryPrev" type="button" aria-label="Previous memory">←</button><button id="memoryNext" type="button" aria-label="Next memory">→</button></div></div>
+        </div>
+        <div class="memory-filmstrip" id="memoryFilmstrip" aria-label="Choose a memory"></div>
       </div>
-      <div class="letter-decoration" aria-hidden="true"><span>2027</span><b>✦</b><i>one day<br>at a time</i></div>
+      <div class="scene-controls"><button class="ghost-action" data-prev type="button">← HOLIDAYS</button><button class="primary-action" data-next type="button">READ MY LETTER <span>↗</span></button></div>
     </section>
 
-    <section class="question-section section" id="question">
-      <div class="question-topline"><span class="section-index">04 / THE QUESTION I CAME TO ASK</span><span class="orbit-note">HEARTBOUND · NO PRESSURE</span></div>
+    <section class="scene-panel scene-letter" id="scene-letter" data-scene="3" aria-labelledby="letterTitle" hidden>
+      <div class="scene-heading letter-heading">
+        <span class="scene-kicker">03 / A PERSONAL TRANSMISSION · FROM KELVIN</span>
+        <h2 id="letterTitle">I WANT YOU TO KNOW<br><em>WHAT IS IN MY HEART.</em></h2>
+        <p>This is longer than a greeting because what I feel, and what I want to tell you, deserves more than a few lines.</p>
+      </div>
+      <article class="letter-paper">
+        <div class="letter-watermark">K <span>♥</span> E</div>
+        <div class="letter-topline"><span>TO MY LOVEY EVANIE</span><span>CHRISTMAS 2026 · NEW YEAR 2027</span></div>
+        <h3>My dearest Lovey,</h3>
+        <div class="letter-body">
+          <p>Merry Christmas and Happy New Year, my Love. As one year comes to a close and another begins, I find myself thinking about you, about the moments we shared, and about the future I still sincerely want to build with you. I wanted to give you something personal—not simply another greeting, but something that carries our photographs, our memories, and the words I have been wanting to tell you.</p>
+          <p>Love, I miss you terribly. I miss our conversations, your laughter, your stories, your presence, and all the little things that made having you in my life so special. I miss knowing how your day went, hearing about what made you happy, listening to your thoughts, and simply having you around. There have been so many moments when something happened and my first instinct was to wish I could tell you about it. I have visited places, experienced new things, and reached milestones that I wished I could share with you. I long to hear your voice, see your smile, sit across from you, and catch up on everything I have missed.</p>
+          <p>Looking through these photographs brought back so much. I remember the first time I saw you at Redemptorist Church and how you looked like an angel the moment I laid my eyes on you. I remember our first night out, going home late after roaming around Davao. I remember our trip to Samal, going to Tandag so we could celebrate together, visiting you in Cotabato when you were homesick during your internship, and the day you faced your fear of holding that snake with me at Crocodile Park. I remember our photo-booth argument too, especially how we ended up laughing and how the last picture became a kiss on your cheek. These are not just photographs to me. They are moments with you that I still treasure, and I would love to make many more.</p>
+          <p>There is something I want to make absolutely clear, Love. I am not reaching out just to reminisce about the past or to keep looking back at what we used to have. I still want you in my life, not merely as someone I once loved, but as the person I want to love again. I want to win your heart all over again, my Love. I want us to be together again, and I am serious about that.</p>
+          <p>I want to pursue you again. I want to court you, take you on dates, bring you flowers, spend time with you, and make you feel special. I want to get to know the person you are today, learn about the things you love now, hear your stories, and discover all the little things that make you smile. I want to hold your hand again, embrace you, look into your eyes, and tell you how much I love you. I want to be there for the ordinary days as much as the extraordinary ones. I want to make new memories with you, not simply hold on to the ones we already have.</p>
+          <p>I have also had time to reflect on myself, my shortcomings, and the things I could have done better. I know that loving someone takes more than saying the words. It takes patience, understanding, communication, consistency, consideration, and effort. I want to give you that kind of love. I do not want us to simply return to what we once were. I want us to build something better, something where we understand each other more deeply, communicate more openly, support each other's dreams, and never take the privilege of being together for granted. I want to show you through my actions that I have grown and that I am ready to love you better.</p>
+          <p>And, Love, I want a lifetime with you. I want us to travel, experience new places, pursue our dreams, and celebrate the milestones we work so hard to reach. I want to be there when you accomplish the things you have been working toward. I want to build a home with you, share the ordinary responsibilities of life, make plans together, and grow old with you. I want to marry you someday, Love. That is the future I sincerely hope to build with you, and I want to keep choosing you through every season of our lives.</p>
+          <p>Please let me win you back, my Love. Let us talk again. Let me see you, listen to you, and learn everything that has happened in your life while we were apart. Let me court you again and earn the chance to be your partner through patience, consistency, and the way I treat you. I do not want to offer you empty promises. I want to show you that I am serious through the effort I make, the care I give, and the way I stand beside you.</p>
+          <p>I am not asking us to pretend the past never happened or to rush into everything at once. I am asking for the chance to begin again, starting with a conversation, and to show you that I mean every word I have written here. I want to choose you again, Love. I want to love you, support you, grow with you, and build the future I have continued to imagine with you.</p>
+          <p>I wish I could be beside you to embrace you, kiss your cheek, hold your hand, and tell you all of this in person. Until that day, I hope this little transmission reminds you how much you mean to me. Merry Christmas once again, my Lovey, and Happy New Year. I love you with all my heart. ❤️</p>
+        </div>
+        <div class="letter-signature"><span>With all my love,</span><strong>Your Lovey Kelvy <i>♡</i></strong></div>
+        <div class="letter-seal">SEALED WITH LOVE<br><b>K ♥ E</b></div>
+      </article>
+      <div class="scene-controls"><button class="ghost-action" data-prev type="button">← OUR MOMENTS</button><button class="primary-action" data-next type="button">ONE LAST QUESTION <span>↗</span></button></div>
+    </section>
+
+    <section class="scene-panel scene-question" id="scene-question" data-scene="4" aria-labelledby="questionTitle" hidden>
       <div class="question-layout">
-        <div class="portrait-stage">
-          <div class="portrait-orbit orbit-a" aria-hidden="true"></div>
-          <div class="portrait-orbit orbit-b" aria-hidden="true"></div>
-          <div class="portrait-glow" aria-hidden="true"></div>
-          <img class="heart-offer-avatar" src="./assets/kelvin-heart-offer.gif" alt="Animated pixel portrait of Kelvin extending his hand and offering a heart" loading="lazy">
-          <span class="sr-only">The portrait animates to extend a hand, form a glowing heart, and reveal the words: Can we love each other again?</span>
-          <div class="portrait-caption">A LITTLE COURAGE, A LOT OF HEART.</div>
+        <div class="portrait-side">
+          <div class="portrait-portal"></div><div class="portrait-orbit"></div>
+          <img class="heart-offer-avatar" src="./assets/kelvin-heart-offer.gif" alt="Animated pixel portrait of Kelvin extending his hand and offering a glowing heart">
+          <div class="portrait-caption">NO ARMOR. NO DISTANCE. JUST MY HEART.</div>
         </div>
         <div class="question-copy">
-          <span class="question-kicker">I WANT TO ASK YOU SOMETHING, LOVE.</span>
-          <h2>Can we love<br><em>each other again?</em></h2>
-          <p>I am not asking you to forget the past or to decide everything right now. I am asking whether you would be open to talking again, listening to each other, and seeing—slowly and sincerely—whether we can build a better chapter together.</p>
-          <p class="no-pressure">Your feelings and your timing matter. You do not owe me an answer, and I will respect whatever you choose.</p>
+          <span class="scene-kicker">04 / THE QUESTION I CAME TO ASK</span>
+          <div class="speech-question">CAN WE LOVE<br>EACH OTHER AGAIN? <span>♥</span></div>
+          <h2>Lovey, I want<br><em>us back.</em></h2>
+          <p>I want to be with you again. I want to court you again, earn your trust, love you with more patience, and build the kind of relationship that both of us can feel safe and proud of. I am not asking for an instant answer or asking you to ignore what happened. I am telling you honestly and directly what I want—and I am ready to show it through my actions.</p>
+          <p class="question-reassurance">Your choice matters. I will respect your pace and your decision. My intention is clear, and the conversation can begin whenever you feel ready.</p>
           <div class="reconnect-actions">
-            <a class="button button-messenger" href="https://m.me/Raiden234" target="_blank" rel="noopener noreferrer"><span class="social-icon">◉</span><span><b>Yes, let's try again</b><small>Start with a conversation on Messenger</small></span><span class="external-mark">↗</span></a>
-            <a class="button button-facebook" href="https://www.facebook.com/Raiden234/" target="_blank" rel="noopener noreferrer"><span class="social-icon">f</span><span><b>Visit my Facebook profile</b><small>Find me there whenever you're ready</small></span><span class="external-mark">↗</span></a>
-            <button class="button button-time" id="timeButton" type="button" aria-expanded="false"><span class="social-icon">…</span><span><b>I need more time</b><small>That's completely okay</small></span><span class="external-mark">＋</span></button>
+            <a class="reconnect-button messenger-button" href="https://m.me/Raiden234" target="_blank" rel="noopener noreferrer"><span class="social-mark">◉</span><span><b>LET'S TALK ON MESSENGER</b><small>I'd love to hear from you.</small></span><i>↗</i></a>
+            <a class="reconnect-button facebook-button" href="https://www.facebook.com/Raiden234/" target="_blank" rel="noopener noreferrer"><span class="social-mark">f</span><span><b>VISIT MY FACEBOOK PROFILE</b><small>Come say hello.</small></span><i>↗</i></a>
+            <button class="reconnect-button time-button" id="timeButton" type="button" aria-expanded="false"><span class="social-mark">…</span><span><b>I NEED MORE TIME</b><small>That's okay. I respect that.</small></span><i>＋</i></button>
           </div>
-          <div class="time-response" id="timeResponse" hidden>Thank you for reading this, Lovey. Take all the time you need. I won't rush you, and I will respect your space. ❤️</div>
+          <div class="time-response" id="timeResponse" hidden>Thank you for reading my letter, Lovey. Take the time you need. I won't pressure you or demand an answer. I wanted you to know where my heart stands, and I will respect your space. ❤️</div>
         </div>
       </div>
+      <div class="final-signoff"><span>TRANSMISSION COMPLETE</span><b>MERRY CHRISTMAS · HAPPY NEW YEAR 2027 · I LOVE YOU ALWAYS ♥</b></div>
+      <div class="scene-controls"><button class="ghost-action" data-prev type="button">← BACK TO MY LETTER</button><button class="primary-action" id="restartMission" type="button">REPLAY THE TRANSMISSION <span>↻</span></button></div>
     </section>
-
-    <footer class="footer">
-      <div class="footer-signal"><span class="signal-dot"></span> TRANSMISSION COMPLETE</div>
-      <p>Made with care by Kelvin, for Lovey Evanie.</p>
-      <div class="footer-love">Merry Christmas <span>✦</span> Happy New Year 2027 <span>♥</span></div>
-      <a class="back-top" href="#top">BACK TO THE STARS ↑</a>
-    </footer>
   </main>
 
-  <dialog class="photo-dialog" id="photoDialog" aria-label="Photograph detail">
+  <nav class="mission-dock" aria-label="Transmission scenes">
+    <div class="dock-track" id="dockTrack">
+      <button class="dock-step active" data-go="0" type="button"><b>01</b><span>ARRIVAL</span></button>
+      <button class="dock-step" data-go="1" type="button"><b>02</b><span>HOLIDAYS</span></button>
+      <button class="dock-step" data-go="2" type="button"><b>03</b><span>MEMORIES</span></button>
+      <button class="dock-step" data-go="3" type="button"><b>04</b><span>LETTER</span></button>
+      <button class="dock-step" data-go="4" type="button"><b>05</b><span>OUR FUTURE</span></button>
+    </div>
+  </nav>
+
+  <dialog class="photo-dialog" id="photoDialog" aria-label="Memory photograph">
     <button class="dialog-close" id="photoClose" type="button" aria-label="Close photograph">×</button>
-    <button class="dialog-arrow prev" id="photoPrev" type="button" aria-label="Previous memory">‹</button>
-    <figure><img id="dialogPhoto" alt=""><figcaption id="dialogCaption"></figcaption></figure>
-    <button class="dialog-arrow next" id="photoNext" type="button" aria-label="Next memory">›</button>
-    <div class="dialog-count" id="dialogCount"></div>
+    <img id="dialogPhoto" alt="">
+    <p id="dialogCaption"></p>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./app.js" defer></script>

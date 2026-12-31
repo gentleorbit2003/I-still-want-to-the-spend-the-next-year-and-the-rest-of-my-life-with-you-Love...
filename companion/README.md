@@ -1,85 +1,67 @@
-# Kelvin's Holiday Transmission for Lovey ❤️🚀
+# Kelvin's Holiday Transmission — Lovey Edition ❤️🚀
 
-An iPhone-friendly, installable web companion for Christmas 2026 and New Year 2027. The design combines an aerospace-inspired rocket arrival, transparent pixel-character animations, the 11 real memory photographs already stored in the birthday site, browser-generated pixel treatments for those photographs, a personal letter, and an optional reconnection question.
+A cinematic, full-screen iPhone web companion for Christmas 2026 and New Year 2027. It opens as an interactive mission console rather than a conventional scrolling website: a rocket arrival, a transparent pixel Kelvin character, two holiday greetings, an 11-photo memory archive with original/pixel modes, a long personal letter, and a direct reconnection invitation.
 
-## What is included
+## Self-contained folder layout
 
-- Rocket-arrival animation and a transparent running Kelvin sprite.
-- Christmas 2026 and New Year 2027 greetings.
-- Eleven existing memory photos and their original captions from the birthday project.
-- **Original / Pixel version** switch on each memory. Pixel mode is rendered locally from the original photo using a canvas; the source photo itself is not changed.
-- Transparent animated portrait GIF where Kelvin extends his hand and offers a heart, with the question “Can we love each other again?”
-- Existing Facebook and Messenger destinations from the birthday project's `script.js`:
-  - Facebook: `https://www.facebook.com/Raiden234/`
-  - Messenger: `https://m.me/Raiden234`
-- An “I need more time” response that reassures Lovey there is no pressure.
-- Add-to-Home-Screen support and offline caching after a successful first visit.
-
-## Important: this is not a system overlay
-
-The character artwork has transparent backgrounds and appears to pop into the companion experience. On iPhone, a website cannot draw an always-on character over other apps such as Messenger, Instagram, or Safari. The companion runs inside its own Home Screen web app. This is the strongest no-install-from-App-Store / no-Xcode route for an iPhone.
-
-## Memory photo paths
-
-This companion intentionally reuses the original images in the existing repository instead of uploading duplicate photographs. The 11 paths are expected at:
-
-`../assets/photos/photo-01.webp` through `../assets/photos/photo-11.webp`
-
-The expected repository layout is:
+All files needed by the companion—including the 11 original photographs—live inside this one folder:
 
 ```text
-repository-root/
-├── index.html                 # existing birthday site (do not overwrite)
-├── script.js                  # existing birthday site (do not overwrite)
-├── assets/
-│   └── photos/
-│       ├── photo-01.webp
-│       ├── ...
-│       └── photo-11.webp
-└── companion/
-    ├── index.html
-    ├── styles.css
-    ├── app.js
-    ├── sw.js
-    ├── manifest.webmanifest
-    └── assets/
+companion/
+├── index.html
+├── styles.css
+├── app.js
+├── sw.js
+├── manifest.webmanifest
+└── assets/
+    ├── kelvin-run.png
+    ├── kelvin-heart-offer.gif
+    ├── kelvin-heart-hug.gif
+    ├── icon-192.png
+    ├── icon-512.png
+    ├── apple-touch-icon.png
+    └── photos/
+        ├── photo-01.webp
+        ├── photo-02.webp
+        ├── ...
+        └── photo-11.webp
 ```
 
-If you move the companion outside `/companion/`, update `memoriesDirectory` in `app.js` and `LOCAL_FILES` in `sw.js`.
+There is **no separate root-level assets folder to upload**. The original photographs are stored in `companion/assets/photos/`, beside Kelvin's transparent animations and icons.
 
-## Publish on the existing GitHub Pages site
+## Publish with GitHub Pages
 
-1. Extract the companion bundle.
-2. In `gentleorbit2003/to-my-lovey-evanie`, upload the **entire `companion/` folder** to the repository root.
-3. Confirm GitHub shows paths such as `companion/index.html` and `companion/assets/kelvin-heart-offer.gif`.
-4. Commit to `main` (or create a branch and merge a pull request if GitHub requires it).
-5. Keep the existing Pages source on `main` and `/(root)`; do not replace the root birthday site.
-6. Open the companion URL after GitHub Pages finishes deploying:
+1. Upload the complete `companion/` folder to the root of the new repository.
+2. Make sure the `companion/assets/photos/` directory contains all eleven WebP files.
+3. Commit the files to `main`.
+4. Open **Settings → Pages**.
+5. Under Build and deployment, choose **Deploy from a branch**, select `main` and `/(root)`, then save.
+6. After the Pages deployment completes, visit `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/companion/`.
 
-   `https://gentleorbit2003.github.io/to-my-lovey-evanie/companion/`
+## iPhone installation
 
-## Install on an iPhone
+1. Open the published companion URL in Safari.
+2. Tap Share → Add to Home Screen.
+3. Enable **Open as Web App** if offered.
+4. Tap Add.
 
-1. Open the URL in Safari.
-2. Tap the Share button (or Page Menu → Share, depending on Safari layout).
-3. Choose **Add to Home Screen**. If not visible, scroll to the bottom of the actions list and use **Edit Actions**.
-4. Turn on **Open as Web App**.
-5. Tap **Add**.
+The iPhone Home Screen icon launches the full-screen companion. iOS does not allow a webpage to float over unrelated apps, so the character animation runs within this companion experience.
 
-The Kelvin icon will appear on that iPhone's Home Screen. Tapping it opens the companion in its own app-like window.
+## Experience flow
 
-## Test before sending
+1. **Arrival:** rocket entry, transparent pixel-Kelvin running animation, tap reactions.
+2. **Holidays:** Christmas 2026 and New Year 2027 greetings.
+3. **Memories:** all eleven original photographs, captions, pixel treatment, filmstrip navigation, and large-photo viewer.
+4. **Letter:** a long, direct letter adapted from the birthday project, with a clear statement that Kelvin wants to rebuild the relationship.
+5. **Question:** transparent animated portrait offering a heart, with Facebook and Messenger buttons and a respectful “I need more time” response.
 
-- The rocket entrance plays and the transparent runner appears.
-- Tapping Kelvin changes the small greeting.
-- Both holiday cards display Christmas 2026 and New Year 2027.
-- All 11 photographs load from `../assets/photos/`.
-- Original / Pixel version changes each photo correctly.
-- The full photo viewer opens, and previous / next buttons work.
-- The portrait animation displays with transparency.
-- Messenger and Facebook open the expected existing profiles.
-- “I need more time” reveals a respectful, no-pressure message.
+## Existing profile links
 
-## Privacy and publication
+- Facebook: https://www.facebook.com/Raiden234/
+- Messenger: https://m.me/Raiden234
 
-The page has no analytics, tracking, account login, or form submission. The “I need more time” button only reveals a local message; it does not send a response to Kelvin. Facebook and Messenger links open the destinations already used in the birthday project. The project reuses the original memory photographs already present in the repository. If the repository is public, those photographs are publicly accessible; make sure both people are comfortable with that before keeping the repository public.
+## Privacy
+
+The companion has no analytics, tracking, login, or response-submission service. The “I need more time” button displays a local message only. If this repository is public, the 11 photographs are publicly accessible as part of the project; keep the repository public only if both people are comfortable with that.
+
+The transparent character GIFs and pixel sprite are stored as image assets. The browser-generated pixel view of each memory does not modify the original photographs.

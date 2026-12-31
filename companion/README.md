@@ -45,13 +45,14 @@ There is **no separate root-level assets folder to upload**. The original photog
 3. Enable **Open as Web App** if offered.
 4. Tap Add.
 
-The iPhone Home Screen icon launches the full-screen companion. iOS does not allow a webpage to float over unrelated apps, so the character animation runs within this companion experience.
+The iPhone Home Screen icon launches the full-screen companion. iOS does not allow a webpage to float over unrelated apps, so Kelvin roams within the companion viewport, above its scene content rather than above other apps.
 
 ## Experience flow
 
 1. **Arrival:** rocket entry, transparent pixel-Kelvin running animation, tap reactions.
-2. **Holidays:** Christmas 2026 and New Year 2027 greetings.
-3. **Memories:** all eleven original photographs, captions, pixel treatment, filmstrip navigation, and large-photo viewer.
+2. **Roaming courier:** Kelvin runs around the companion viewport across scenes. On the holiday scene, he throws the selected full-length Christmas or New Year letter onto the screen; closing it animates the letter back to him. In the memories scene, he delivers the selected photograph the same way.
+3. **Holidays:** separate full-length Christmas 2026 and New Year 2027 letters, each with its own delivery button.
+4. **Memories:** all eleven original photographs, captions, pixel treatment, filmstrip navigation, and Kelvin-delivered large-photo viewer.
 4. **Letter:** a long, direct letter adapted from the birthday project, with a clear statement that Kelvin wants to rebuild the relationship.
 5. **Question:** transparent animated portrait offering a heart, with Facebook and Messenger buttons and a respectful “I need more time” response.
 

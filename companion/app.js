@@ -33,7 +33,6 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let currentScene = 0;
   let currentMemory = 0;
-  let pixelMode = false;
   let toastTimer = 0;
   let hugTimer = 0;
   let messageIndex = 0;
@@ -190,42 +189,18 @@
     }
   }
 
-  function pixelate(image, canvas) {
-    if (!image || !canvas || !image.complete || !image.naturalWidth) return;
-    const maxEdge = 58;
-    const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight));
-    const width = Math.max(24, Math.round(image.naturalWidth * scale));
-    const height = Math.max(24, Math.round(image.naturalHeight * scale));
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext('2d', { alpha: false });
-    if (!context) return;
-    context.imageSmoothingEnabled = false;
-    context.drawImage(image, 0, 0, width, height);
-  }
-
   function renderMemory() {
     const memory = MEMORIES[currentMemory];
     const image = $('#memoryPhoto');
-    const canvas = $('#memoryCanvas');
     image.src = CONFIG.memoriesDirectory + memory.file;
     image.alt = memory.alt;
-    image.hidden = pixelMode;
-    canvas.hidden = !pixelMode;
+    image.hidden = false;
     $('#memoryCategory').textContent = memory.category;
     $('#memoryTitle').textContent = memory.title;
     $('#memoryCaption').textContent = memory.caption;
     $('#memoryCount').textContent = String(currentMemory + 1).padStart(2, '0') + ' / ' + String(MEMORIES.length).padStart(2, '0');
-    $('#frameStamp').textContent = pixelMode ? 'PIXEL MEMORY · RECONSTRUCTED' : 'ORIGINAL CAPTURE';
-    $('#originalMode').classList.toggle('selected', !pixelMode);
-    $('#pixelMode').classList.toggle('selected', pixelMode);
-    $('#originalMode').setAttribute('aria-pressed', String(!pixelMode));
-    $('#pixelMode').setAttribute('aria-pressed', String(pixelMode));
+    $('#frameStamp').textContent = 'ORIGINAL PHOTOGRAPH · UNALTERED';
     $$('.film-thumb').forEach((thumb, i) => thumb.classList.toggle('active', i === currentMemory));
-    if (pixelMode) {
-      if (image.complete && image.naturalWidth) pixelate(image, canvas);
-      else image.addEventListener('load', () => pixelate(image, canvas), { once: true });
-    }
   }
 
   function buildFilmstrip() {
@@ -242,7 +217,6 @@
       button.appendChild(image);
       button.addEventListener('click', () => {
         currentMemory = index;
-        pixelMode = false;
         renderMemory();
       });
       strip.appendChild(button);
@@ -377,11 +351,8 @@
     $('#arrivalKelvin').addEventListener('click', tapKelvin);
     $('#replayArrival').addEventListener('click', replayArrival);
     $('#restartMission').addEventListener('click', () => { navigate(0); replayArrival(); });
-    $('#memoryPrev').addEventListener('click', () => { currentMemory = (currentMemory + MEMORIES.length - 1) % MEMORIES.length; pixelMode = false; renderMemory(); });
-    $('#memoryNext').addEventListener('click', () => { currentMemory = (currentMemory + 1) % MEMORIES.length; pixelMode = false; renderMemory(); });
-    $('#originalMode').addEventListener('click', () => { pixelMode = false; renderMemory(); });
-    $('#pixelMode').addEventListener('click', () => { pixelMode = true; renderMemory(); });
-    $('#memoryPhoto').addEventListener('load', () => { if (pixelMode) pixelate($('#memoryPhoto'), $('#memoryCanvas')); });
+    $('#memoryPrev').addEventListener('click', () => { currentMemory = (currentMemory + MEMORIES.length - 1) % MEMORIES.length; renderMemory(); });
+    $('#memoryNext').addEventListener('click', () => { currentMemory = (currentMemory + 1) % MEMORIES.length; renderMemory(); });
     $('#openMemory').addEventListener('click', openPhotoDialog);
     $('#photoClose').addEventListener('click', closePhotoDialog);
     $('#photoDialog').addEventListener('click', (event) => { if (event.target === $('#photoDialog')) closePhotoDialog(); });
@@ -412,7 +383,6 @@
       const delta = event.changedTouches[0].clientX - startX;
       if (Math.abs(delta) > 55) {
         currentMemory = (currentMemory + (delta < 0 ? 1 : MEMORIES.length - 1)) % MEMORIES.length;
-        pixelMode = false;
         renderMemory();
       }
     }, { passive: true });

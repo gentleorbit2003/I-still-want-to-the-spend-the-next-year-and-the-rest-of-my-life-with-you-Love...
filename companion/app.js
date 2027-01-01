@@ -1,12 +1,54 @@
 'use strict';
 
 (() => {
-  const CONFIG = {
-    facebookUrl: 'https://www.facebook.com/Raiden234/',
-    messengerUrl: 'https://m.me/Raiden234',
-    memoriesDirectory: './assets/photos/',
-    year: 2027
-  };
+  const YEAR = 2027;
+  const TIME_ZONE = 'Asia/Manila';
+  const DB_NAME = 'project-heartbound-365';
+  const DB_VERSION = 1;
+  const ENTRY_STORE = 'daily-entries';
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MONTH_THEMES = ['little beginnings','warm discoveries','tiny blooms','fresh adventures','soft sunshine','slow and lovely moments','bright little joys','new perspectives','golden afternoons','cozy chapters','small wonders','a year of becoming'];
+  const DAILY_WHISPERS = [
+    'You do not have to make today extraordinary. Just notice one beautiful thing.',
+    'A little progress, a good meal, and a moment of peace are more than enough.',
+    'There is something lovely about collecting ordinary days.',
+    'Take the day at your own pace. You are doing better than you think.',
+    'Let today surprise you with something small and wonderful.',
+    'You deserve the same gentleness you so easily give to other people.',
+    'A little sunshine, a little water, and a little kindness for yourself.',
+    'No need to rush through today. You are allowed to enjoy it.',
+    'The smallest moments often become the ones we keep closest.',
+    'Make room for one thing that makes you smile today.',
+    'You do not need a perfect day to have a meaningful one.',
+    'A soft reminder: you are allowed to rest, too.'
+  ];
+  const PHOTO_IDEAS = [
+    'a tiny detail that made you smile','a color you kept noticing','something unexpectedly pretty','a little corner you would like to remember',
+    'a sign, shape, or pattern that caught your eye','something that made an ordinary moment special','a lovely view from where you are',
+    'a small thing that reminded you of home','something you have never noticed before','a texture or detail you found interesting',
+    'a moment of sunshine','something cozy and comforting','a beautiful bit of nature','a tiny coincidence from today',
+    'something that made you laugh','a detail you would usually walk past','a view worth pausing for','something you are proud of',
+    'a little treat you enjoyed','a favorite object you used today','a place that felt peaceful','something that made you curious',
+    'a new thing you tried','a lovely moment with someone','a detail that felt like a small reward','something soft, warm, or comforting',
+    'a beautiful sky','a little piece of your routine','something that made you feel lucky','a happy surprise','one ordinary thing you are glad exists'
+  ];
+  const CAPTURE_SLOTS = [
+    { id: 'adorable', title: 'Something adorable', icon: '🐻', prompt: 'A tiny thing that made you say “aww”.' },
+    { id: 'interesting', title: 'Something interesting', icon: '🔎', prompt: 'A curious detail, new discovery, or unusual sight.' },
+    { id: 'meal', title: 'Your favorite meal', icon: '🍓', prompt: 'A meal, snack, or little treat you enjoyed.' },
+    { id: 'highlight', title: "Today's highlight", icon: '✨', prompt: 'The moment you would like to remember most.' },
+    { id: 'place', title: 'A place you went', icon: '📍', prompt: 'Somewhere you visited, even if it was just around the corner.' }
+  ];
+  const CARE_TASKS = [
+    { id: 'eat', icon: '🍽️', text: 'Have something nourishing to eat. Please do not skip your meals.' },
+    { id: 'water', icon: '💧', text: 'Take a water break and refill when you need one.' },
+    { id: 'stretch', icon: '🌷', text: 'Stretch, move, or take a little walk if you feel up to it.' },
+    { id: 'eyes', icon: '🌙', text: 'Give your eyes and mind a little break from screens.' },
+    { id: 'kindness', icon: '☀️', text: 'Do one kind little thing for yourself today.' },
+    { id: 'tomorrow', icon: '🕯️', text: 'Make one tiny thing easier for tomorrow-you.' },
+    { id: 'winddown', icon: '🧸', text: 'When evening comes, give yourself time to wind down and sleep.' },
+    { id: 'kelvy', icon: '💗', text: 'Keep a tiny thought for your Kelvy in your heart today. ♡' }
+  ];
 
   const MEMORIES = [
     { file: 'photo-01.webp', category: 'A THOUGHTFUL LITTLE SURPRISE', title: 'The flowers for my hard hatting.', caption: 'The flowers you bought me for my hard hatting as a PhilSA intern. I still remember how much that gesture meant to me, Love. ♡', alt: 'A selfie together with the blue flowers you bought for my PhilSA internship hard hatting.' },
@@ -21,22 +63,6 @@
     { file: 'photo-11.webp', category: 'THE PHOTO-BOOTH CHAPTER', title: 'And then we laughed.', caption: 'Somewhere between the poses, we stopped arguing and started laughing.', alt: 'Our third playful pose in the red photo booth.' },
     { file: 'photo-08.webp', category: 'A FAVORITE FINAL FRAME', title: 'A little cheek kiss.', caption: 'And our very last picture was me kissing your cheek. That is still one of my favorite little memories. ♡', alt: "The final photo booth picture, with Kelvy kissing Evanie's cheek." }
   ];
-
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const scenes = $$('.scene-panel');
-  const dockSteps = $$('.dock-step');
-  const readout = $('#sceneReadout');
-  const signalLabel = $('#signalLabel');
-  const particleLayer = $('#particleLayer');
-  const toast = $('#toast');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let currentScene = 0;
-  let currentMemory = 0;
-  let toastTimer = 0;
-  let hugTimer = 0;
-  let messageIndex = 0;
-
 
   const LETTERS = {
     christmas: {
@@ -93,184 +119,561 @@
     }
   };
 
-  const arrivalMessages = [
-    'SURPRISE, LOVEY. I MADE IT. ❤️',
-    'ONE LITTLE ROCKET, CARRYING A VERY BIG HEART.',
-    'MERRY CHRISTMAS, MY LOVEY. 🎄',
-    'HAPPY NEW YEAR 2027. HERE IS TO A BETTER CHAPTER. ✨',
-    'I STILL TREASURE EVERY MOMENT WE SHARED. ♡',
-    'I WANT TO MAKE NEW MEMORIES WITH YOU.'
-  ];
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  let dbPromise = null;
+  let selectedDate = '';
+  let todayKey = '';
+  let selectedMonth = 0;
+  let currentPage = 'today';
+  let activeEntry = null;
+  let saveTimer = 0;
+  let midnightTimer = 0;
+  let reminderTimer = 0;
+  let toastTimer = 0;
+  let courierMessageIndex = 0;
+  let activeObjectUrls = [];
+  let remindersEnabled = localStorage.getItem('hb-2027-reminders') === 'true';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function notify(message) {
+  function manilaParts(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(date);
+    const values = {};
+    parts.forEach((part) => { if (part.type !== 'literal') values[part.type] = part.value; });
+    return { year: Number(values.year), month: Number(values.month), day: Number(values.day) };
+  }
+
+  function makeKey(year, month, day) {
+    return String(year).padStart(4, '0') + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  }
+
+  function getTodayKey() {
+    const p = manilaParts();
+    if (p.year < YEAR) return makeKey(YEAR, 1, 1);
+    if (p.year > YEAR) return makeKey(YEAR, 12, 31);
+    return makeKey(p.year, p.month, p.day);
+  }
+
+  function parseKey(key) {
+    const parts = key.split('-').map(Number);
+    return { year: parts[0], month: parts[1], day: parts[2] };
+  }
+
+  function utcDate(key) {
+    const p = parseKey(key);
+    return new Date(Date.UTC(p.year, p.month - 1, p.day));
+  }
+
+  function dayOfYear(key) {
+    return Math.floor((utcDate(key).getTime() - Date.UTC(YEAR, 0, 1)) / 86400000) + 1;
+  }
+
+  function formatDate(key, options = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) {
+    return new Intl.DateTimeFormat('en-PH', { ...options, timeZone: 'UTC' }).format(utcDate(key));
+  }
+
+  function isFutureDate(key) {
+    return key > todayKey;
+  }
+
+  function dayPrompt(key, slotIndex) {
+    const day = dayOfYear(key);
+    const p = parseKey(key);
+    const idea = PHOTO_IDEAS[(day - 1 + slotIndex * 7) % PHOTO_IDEAS.length];
+    return MONTH_THEMES[p.month - 1] + ': look for ' + idea + '. (Day ' + String(day).padStart(3, '0') + ')';
+  }
+
+  function defaultEntry(key) {
+    return {
+      date: key, checks: {}, mood: '', journal: '', gratitude: '', kelvinNote: '',
+      photos: {}, updatedAt: null
+    };
+  }
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('This browser does not support local diary storage.'));
+        return;
+      }
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(ENTRY_STORE)) db.createObjectStore(ENTRY_STORE, { keyPath: 'date' });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('Could not open the private diary.'));
+    });
+    return dbPromise;
+  }
+
+  async function dbGet(key) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(ENTRY_STORE, 'readonly');
+      const request = tx.objectStore(ENTRY_STORE).get(key);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function dbPut(entry) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(ENTRY_STORE, 'readwrite');
+      tx.objectStore(ENTRY_STORE).put(entry);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error('Could not save this day.'));
+      tx.onabort = () => reject(tx.error || new Error('Saving was cancelled.'));
+    });
+  }
+
+  async function dbGetAll() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(ENTRY_STORE, 'readonly');
+      const request = tx.objectStore(ENTRY_STORE).getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function notify(message, duration = 2600) {
+    const toast = $('#toast');
     if (!toast) return;
     toast.textContent = message;
     toast.classList.add('show');
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2400);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), duration);
   }
 
-  function burstParticles(x, y, count = 9) {
-    if (!particleLayer || reducedMotion) return;
-    const symbols = ['♥', '♡', '✦', '✧', '✷', '✴'];
-    for (let i = 0; i < count; i += 1) {
-      const particle = document.createElement('span');
-      particle.className = 'particle';
-      particle.textContent = symbols[i % symbols.length];
-      particle.style.left = (x + Math.random() * 58 - 29) + 'px';
-      particle.style.top = (y + Math.random() * 34 - 17) + 'px';
-      particle.style.setProperty('--dx', (Math.random() * 130 - 65) + 'px');
-      particle.style.setProperty('--duration', (1.5 + Math.random() * 1.3) + 's');
-      particleLayer.appendChild(particle);
-      particle.addEventListener('animationend', () => particle.remove(), { once: true });
+  function burstHearts(x, y, amount = 8) {
+    const layer = $('#heartsLayer');
+    if (!layer || reducedMotion) return;
+    const symbols = ['♡', '♥', '✧', '✦'];
+    for (let i = 0; i < amount; i += 1) {
+      const heart = document.createElement('span');
+      heart.className = 'float-heart';
+      heart.textContent = symbols[i % symbols.length];
+      heart.style.left = (x + Math.random() * 54 - 27) + 'px';
+      heart.style.top = (y + Math.random() * 32 - 16) + 'px';
+      heart.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+      heart.style.setProperty('--time', (1.7 + Math.random() * 1.1) + 's');
+      layer.appendChild(heart);
+      heart.addEventListener('animationend', () => heart.remove(), { once: true });
     }
   }
 
-  function navigate(index) {
-    const next = Math.max(0, Math.min(scenes.length - 1, index));
-    currentScene = next;
-    scenes.forEach((scene, i) => {
-      const active = i === next;
-      scene.classList.toggle('active', active);
-      scene.hidden = !active;
-      if (active) scene.scrollTop = 0;
-    });
-    dockSteps.forEach((step, i) => {
-      const active = i === next;
-      step.classList.toggle('active', active);
-      step.setAttribute('aria-current', active ? 'step' : 'false');
-    });
-    const courier = $('#roamingKelvin');
-    if (courier) {
-      courier.hidden = false;
-      courier.classList.remove('whispering');
-      if (next === 1) $('#courierWhisper').textContent = 'I brought you a letter. ♡';
-      else if (next === 2) $('#courierWhisper').textContent = 'Shall I bring you a memory?';
-      else $('#courierWhisper').textContent = 'Still here, carrying love. ♡';
+  function markSaving(text) {
+    const label = $('#saveState');
+    if (label) label.textContent = text;
+  }
+
+  function hasContent(entry) {
+    if (!entry) return false;
+    const checks = Object.values(entry.checks || {}).some(Boolean);
+    const photos = Object.keys(entry.photos || {}).length > 0;
+    return checks || photos || Boolean(entry.journal || entry.gratitude || entry.kelvinNote || entry.mood);
+  }
+
+  async function loadDate(key) {
+    selectedDate = key;
+    activeEntry = defaultEntry(key);
+    try {
+      const saved = await dbGet(key);
+      if (saved) activeEntry = { ...defaultEntry(key), ...saved };
+      markSaving(isFutureDate(key) ? 'A LITTLE DAY AHEAD' : 'SAVED ON THIS DEVICE');
+    } catch (error) {
+      markSaving('STORAGE UNAVAILABLE');
+      notify('I could not open the private diary. Try Safari or another supported browser.');
     }
-    if (readout) readout.textContent = String(next + 1).padStart(2, '0') + ' / 05';
-    if (signalLabel) signalLabel.textContent = next === 4 ? 'HEART SIGNAL OPEN' : next === 0 ? 'SIGNAL ACQUIRED' : 'TRANSMISSION ACTIVE';
-    if (next === 4) burstParticles(window.innerWidth / 2, window.innerHeight / 2, 16);
+    renderToday();
+    renderCalendar();
+    renderYearbook();
   }
 
-  function replayArrival() {
-    const stage = $('#launchStage');
-    const rocket = $('#rocketWrap');
-    const avatar = $('#arrivalKelvin');
-    if (!stage || !rocket || !avatar) return;
-    [rocket, avatar, $('#heroSpeech'), $('.launch-trail', stage)].filter(Boolean).forEach((node) => {
-      node.style.animation = 'none';
-    });
-    void stage.offsetWidth;
-    [rocket, avatar, $('#heroSpeech'), $('.launch-trail', stage)].filter(Boolean).forEach((node) => {
-      node.style.animation = '';
-    });
-    notify('Replaying your personal delivery. 🚀');
+  function clearObjectUrls() {
+    activeObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+    activeObjectUrls = [];
   }
 
-  function tapKelvin() {
-    messageIndex = (messageIndex + 1) % arrivalMessages.length;
-    const bubble = $('#heroSpeech');
-    if (bubble) bubble.textContent = arrivalMessages[messageIndex];
-    const courier = $('#roamingKelvin');
-    const rect = courier && !courier.hidden ? courier.getBoundingClientRect() : $('#arrivalKelvin').getBoundingClientRect();
-    burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 11);
-    const hug = $('#arrivalHug');
-    if (hug) {
-      window.clearTimeout(hugTimer);
-      hug.hidden = false;
-      hug.classList.remove('show');
-      void hug.offsetWidth;
-      hug.classList.add('show');
-      hugTimer = window.setTimeout(() => {
-        hug.classList.remove('show');
-        hug.hidden = true;
-      }, 1550);
-    }
-  }
-
-  function renderMemory() {
-    const memory = MEMORIES[currentMemory];
-    const image = $('#memoryPhoto');
-    image.src = CONFIG.memoriesDirectory + memory.file;
-    image.alt = memory.alt;
-    image.hidden = false;
-    $('#memoryCategory').textContent = memory.category;
-    $('#memoryTitle').textContent = memory.title;
-    $('#memoryCaption').textContent = memory.caption;
-    $('#memoryCount').textContent = String(currentMemory + 1).padStart(2, '0') + ' / ' + String(MEMORIES.length).padStart(2, '0');
-    $('#frameStamp').textContent = 'ORIGINAL PHOTOGRAPH · UNALTERED';
-    $$('.film-thumb').forEach((thumb, i) => thumb.classList.toggle('active', i === currentMemory));
-  }
-
-  function buildFilmstrip() {
-    const strip = $('#memoryFilmstrip');
-    MEMORIES.forEach((memory, index) => {
+  function renderMissions() {
+    const list = $('#missionList');
+    list.replaceChildren();
+    CARE_TASKS.forEach((task) => {
+      const row = document.createElement('div');
+      row.className = 'mission-item' + (activeEntry.checks[task.id] ? ' done' : '');
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'film-thumb' + (index === 0 ? ' active' : '');
-      button.setAttribute('aria-label', 'Open memory ' + (index + 1) + ': ' + memory.title);
-      const image = document.createElement('img');
-      image.src = CONFIG.memoriesDirectory + memory.file;
-      image.alt = '';
-      image.loading = 'lazy';
-      button.appendChild(image);
+      button.className = 'mission-check';
+      button.textContent = activeEntry.checks[task.id] ? '✓' : '';
+      button.setAttribute('aria-label', (activeEntry.checks[task.id] ? 'Uncheck ' : 'Complete ') + task.text);
+      button.disabled = isFutureDate(selectedDate);
+      const text = document.createElement('span');
+      text.className = 'mission-text';
+      text.textContent = task.text;
+      const heart = document.createElement('span');
+      heart.className = 'mission-heart';
+      heart.textContent = task.icon;
+      button.addEventListener('click', async () => {
+        activeEntry.checks[task.id] = !activeEntry.checks[task.id];
+        await saveActiveEntry();
+        renderMissions();
+      });
+      row.append(button, text, heart);
+      list.appendChild(row);
+    });
+    const completed = CARE_TASKS.filter((task) => activeEntry.checks[task.id]).length;
+    $('#missionCounter').textContent = completed + ' / ' + CARE_TASKS.length;
+  }
+
+  function renderCaptures() {
+    clearObjectUrls();
+    const grid = $('#captureGrid');
+    grid.replaceChildren();
+    const future = isFutureDate(selectedDate);
+    CAPTURE_SLOTS.forEach((slot, index) => {
+      const saved = activeEntry.photos[slot.id];
+      const card = document.createElement('article');
+      card.className = 'capture-card';
+      const imageArea = document.createElement('div');
+      imageArea.className = 'capture-image';
+      if (saved && saved.blob instanceof Blob) {
+        const url = URL.createObjectURL(saved.blob);
+        activeObjectUrls.push(url);
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = slot.title + ' — your original photo';
+        imageArea.appendChild(img);
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'capture-placeholder';
+        const icon = document.createElement('span');
+        icon.textContent = slot.icon;
+        const title = document.createElement('b');
+        title.textContent = slot.title;
+        const hint = document.createElement('small');
+        hint.textContent = 'A real little moment, just as it was';
+        placeholder.append(icon, title, hint);
+        imageArea.appendChild(placeholder);
+      }
+      const info = document.createElement('div');
+      info.className = 'capture-info';
+      const title = document.createElement('b');
+      title.textContent = slot.title;
+      const prompt = document.createElement('p');
+      prompt.textContent = dayPrompt(selectedDate, index);
+      const actions = document.createElement('div');
+      actions.className = 'capture-actions';
+      const label = document.createElement('label');
+      label.className = 'capture-pick';
+      label.textContent = saved ? 'CHANGE PHOTO' : 'ADD A PHOTO +';
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.setAttribute('capture', 'environment');
+      input.disabled = future;
+      input.addEventListener('change', async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          notify('Please choose an image file.');
+          input.value = '';
+          return;
+        }
+        if (file.size > 12 * 1024 * 1024) {
+          notify('That photo is quite large. Please choose one under 12 MB.');
+          input.value = '';
+          return;
+        }
+        activeEntry.photos[slot.id] = {
+          blob: file, name: file.name || slot.id, caption: saved ? (saved.caption || '') : '',
+          type: file.type, updatedAt: new Date().toISOString()
+        };
+        await saveActiveEntry();
+        renderCaptures();
+        renderYearbook();
+        notify('Your original photo is tucked into today. ♡');
+      });
+      label.appendChild(input);
+      actions.appendChild(label);
+      if (saved) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'capture-remove';
+        remove.textContent = 'REMOVE';
+        remove.disabled = future;
+        remove.addEventListener('click', async () => {
+          delete activeEntry.photos[slot.id];
+          await saveActiveEntry();
+          renderCaptures();
+          renderYearbook();
+          notify('Photo removed from this day.');
+        });
+        actions.appendChild(remove);
+      }
+      info.append(title, prompt, actions);
+      card.append(imageArea, info);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderMood() {
+    $$('[data-mood]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.mood === activeEntry.mood));
+      button.disabled = isFutureDate(selectedDate);
+    });
+  }
+
+  function renderToday() {
+    const p = parseKey(selectedDate);
+    const day = dayOfYear(selectedDate);
+    const isToday = selectedDate === todayKey;
+    const future = isFutureDate(selectedDate);
+    const hourParts = new Intl.DateTimeFormat('en-PH', { timeZone: TIME_ZONE, hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const hour = Number(hourParts.find((part) => part.type === 'hour')?.value || 12);
+    const greeting = hour < 11 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    $('#todayHeading').textContent = (future ? 'A little day ahead, Lovey.' : isToday ? greeting + ', Lovey.' : 'A little look back, Lovey.');
+    $('#todayDate').textContent = formatDate(selectedDate);
+    $('#dayCounter').textContent = 'DAY ' + String(day).padStart(3, '0') + ' OF 365';
+    $('#heroOverline').textContent = future ? 'A LITTLE PREVIEW OF WHAT IS WAITING' : MONTHS[p.month - 1].toUpperCase() + ' · ' + MONTH_THEMES[p.month - 1].toUpperCase();
+    $('#dailyGreeting').innerHTML = future ? 'A lovely day<br><em>is waiting for you.</em>' : 'One little day.<br><em>A hundred lovely possibilities.</em>';
+    $('#dailyWhisper').textContent = future
+      ? 'This day has not arrived yet. Kelvin will bring its little missions when the day comes.'
+      : DAILY_WHISPERS[(day - 1) % DAILY_WHISPERS.length];
+    $('#monthMood').textContent = MONTHS[p.month - 1].toUpperCase() + ' · ' + MONTH_THEMES[p.month - 1].toUpperCase();
+    $('#dayTag').textContent = 'DAY ' + String(day).padStart(3, '0');
+    $('#yearProgress').textContent = day;
+    $('#yearProgressBar').style.width = (day / 365 * 100).toFixed(3) + '%';
+    $('#yearProgressNote').textContent = day === 1 ? 'The first page of a very lovely story.' : day === 365 ? 'You made it to the final page of 2027. ♡' : (365 - day) + ' little days still waiting to be discovered.';
+    $('#journalText').value = activeEntry.journal || '';
+    $('#gratitudeText').value = activeEntry.gratitude || '';
+    $('#kelvinNote').value = activeEntry.kelvinNote || '';
+    $('#journalText').disabled = future;
+    $('#gratitudeText').disabled = future;
+    $('#kelvinNote').disabled = future;
+    $('#saveNoteButton').disabled = future;
+    renderMood();
+    renderMissions();
+    renderCaptures();
+    renderMonthStrip();
+    const note = $('#futureNote');
+    if (future && !note) {
+      const banner = document.createElement('div');
+      banner.id = 'futureNote';
+      banner.className = 'year-note';
+      banner.innerHTML = '<span>✧</span><p>This is a future date. You can look around, but its checklist and journal will open when the day arrives.</p>';
+      $('#missionsSection').prepend(banner);
+    } else if (!future && note) note.remove();
+  }
+
+  async function saveActiveEntry() {
+    if (!activeEntry || isFutureDate(selectedDate)) return;
+    activeEntry.updatedAt = new Date().toISOString();
+    markSaving('SAVING…');
+    try {
+      await dbPut(activeEntry);
+      markSaving('SAVED ON THIS DEVICE');
+      renderCalendar();
+      const entries = await dbGetAll();
+      const days = entries.filter(hasContent).length;
+      $('#savedDays').textContent = String(days);
+      renderYearbookFrom(entries);
+    } catch (error) {
+      markSaving('SAVE FAILED');
+      notify('This entry could not be saved. Please export a backup when storage is working.');
+    }
+  }
+
+  function queueSave() {
+    markSaving('SAVING…');
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(() => saveActiveEntry(), 450);
+  }
+
+  function renderMonthStrip() {
+    const strip = $('#monthStrip');
+    strip.replaceChildren();
+    MONTHS.forEach((month, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'month-mini' + (index + 1 === parseKey(selectedDate).month ? ' active' : '');
+      const first = document.createElement('b');
+      first.textContent = month.slice(0, 3);
+      const small = document.createElement('small');
+      small.textContent = 'MONTH ' + String(index + 1).padStart(2, '0');
+      button.append(first, small);
       button.addEventListener('click', () => {
-        currentMemory = index;
-        renderMemory();
+        selectedMonth = index;
+        navigate('calendar');
+        renderCalendar();
       });
       strip.appendChild(button);
     });
   }
 
-  function courierCenter() {
+  function renderCalendar() {
+    const title = $('#calendarMonth');
+    if (!title) return;
+    const month = selectedMonth + 1;
+    title.textContent = MONTHS[selectedMonth] + ' ' + YEAR;
+    $('#calendarMonthNote').textContent = MONTH_THEMES[selectedMonth];
+    const grid = $('#calendarGrid');
+    grid.replaceChildren();
+    const firstWeekday = new Date(Date.UTC(YEAR, selectedMonth, 1)).getUTCDay();
+    const numberOfDays = new Date(Date.UTC(YEAR, selectedMonth + 1, 0)).getUTCDate();
+    for (let blank = 0; blank < firstWeekday; blank += 1) {
+      const empty = document.createElement('span');
+      empty.className = 'calendar-empty';
+      grid.appendChild(empty);
+    }
+    for (let day = 1; day <= numberOfDays; day += 1) {
+      const key = makeKey(YEAR, month, day);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'calendar-day';
+      button.textContent = String(day);
+      if (key === todayKey) button.classList.add('today');
+      if (key === selectedDate) button.classList.add('selected');
+      const entry = calendarEntryCache.get(key);
+      if (entry && hasContent(entry)) button.classList.add('has-entry');
+      button.disabled = isFutureDate(key);
+      button.setAttribute('aria-label', formatDate(key) + (button.disabled ? ', coming soon' : ''));
+      button.addEventListener('click', async () => {
+        await loadDate(key);
+        navigate('today');
+      });
+      grid.appendChild(button);
+    }
+    $('#previousMonth').disabled = selectedMonth <= 0;
+    $('#nextMonth').disabled = selectedMonth >= 11;
+    $('#selectedDayTitle').textContent = formatDate(selectedDate, { month: 'long', day: 'numeric', year: 'numeric' });
+    $('#selectedDayDescription').textContent = isFutureDate(selectedDate) ? 'This day is still ahead. Its little missions will appear when it arrives.' : hasContent(activeEntry) ? 'A day with a few things saved. Come back whenever you like.' : 'Start wherever you are. Every day is worth keeping.';
+  }
+
+  const calendarEntryCache = new Map();
+
+  async function refreshEntryCache() {
+    try {
+      const entries = await dbGetAll();
+      calendarEntryCache.clear();
+      entries.forEach((entry) => calendarEntryCache.set(entry.date, entry));
+      $('#savedDays').textContent = String(entries.filter(hasContent).length);
+      renderCalendar();
+      renderYearbookFrom(entries);
+    } catch (error) {
+      // The daily editor shows the storage error separately.
+    }
+  }
+
+  function renderYearbookFrom(entries) {
+    const saved = entries.filter(hasContent);
+    let photoCount = 0;
+    let noteCount = 0;
+    saved.forEach((entry) => {
+      photoCount += Object.keys(entry.photos || {}).length;
+      if (entry.journal || entry.gratitude || entry.kelvinNote) noteCount += 1;
+    });
+    $('#yearbookDays').textContent = String(saved.length);
+    $('#yearbookPhotos').textContent = String(photoCount);
+    $('#yearbookNotes').textContent = String(noteCount);
+  }
+
+  async function renderYearbook() {
+    try { renderYearbookFrom(await dbGetAll()); } catch (error) { /* show storage state on the daily screen */ }
+  }
+
+  function renderMemoryGallery() {
+    const gallery = $('#memoryGallery');
+    gallery.replaceChildren();
+    MEMORIES.forEach((memory, index) => {
+      const card = document.createElement('article');
+      card.className = 'memory-card';
+      const image = document.createElement('img');
+      image.src = './assets/photos/' + memory.file;
+      image.alt = memory.alt;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      const copy = document.createElement('div');
+      copy.className = 'memory-card-copy';
+      const category = document.createElement('span');
+      category.textContent = memory.category;
+      const title = document.createElement('h3');
+      title.textContent = memory.title;
+      const caption = document.createElement('p');
+      caption.textContent = memory.caption;
+      const deliver = document.createElement('button');
+      deliver.type = 'button';
+      deliver.className = 'memory-deliver';
+      deliver.textContent = 'KELVY, BRING THIS MEMORY ↗';
+      deliver.addEventListener('click', () => deliverMemory(memory));
+      copy.append(category, title, caption, deliver);
+      card.append(image, copy);
+      gallery.appendChild(card);
+    });
+  }
+
+  function navigate(page) {
+    if (typeof page !== 'string') return;
+    if (!$('#page-' + page)) return;
+    currentPage = page;
+    $$('.page').forEach((section) => {
+      const active = section.dataset.page === page;
+      section.classList.toggle('active', active);
+      section.hidden = !active;
+    });
+    $$('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.tab === page));
+    if (page === 'calendar') renderCalendar();
+    if (page === 'yearbook') renderYearbook();
+    if (page === 'memories') renderMemoryGallery();
+    if (page === 'today') renderToday();
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
+
+  function courierOrigin() {
     const courier = $('#roamingKelvin');
-    const source = courier && !courier.hidden ? courier : $('#arrivalKelvin');
-    const rect = source.getBoundingClientRect();
+    const rect = courier.getBoundingClientRect();
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
   }
 
-  function animateKeepableFromCourier(dialog, surface) {
-    const origin = courierCenter();
+  function animateFromCourier(dialog, surface) {
+    const origin = courierOrigin();
     const courier = $('#roamingKelvin');
-    if (courier) courier.classList.add('courier-paused');
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
+    courier.classList.add('paused');
+    dialog.showModal();
     requestAnimationFrame(() => {
       const rect = surface.getBoundingClientRect();
       const dx = origin.x - (rect.left + rect.width / 2);
       const dy = origin.y - (rect.top + rect.height / 2);
-      if (!reducedMotion && typeof surface.animate === 'function') {
+      if (!reducedMotion && surface.animate) {
         surface.animate([
-          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(-17deg)', opacity: .32 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(-14deg)', opacity: .4 },
           { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 }
-        ], { duration: 780, easing: 'cubic-bezier(.16,.82,.2,1)', fill: 'both' });
+        ], { duration: 680, easing: 'cubic-bezier(.16,.82,.2,1)', fill: 'both' });
       }
-      burstParticles(origin.x, origin.y, 8);
+      burstHearts(origin.x, origin.y, 7);
     });
   }
 
-  function animateKeepableAway(dialog, surface) {
+  function animateBack(dialog, surface) {
     if (!dialog.open) return;
-    const origin = courierCenter();
+    const origin = courierOrigin();
     const rect = surface.getBoundingClientRect();
     const dx = origin.x - (rect.left + rect.width / 2);
     const dy = origin.y - (rect.top + rect.height / 2);
     const finish = () => {
       dialog.close();
-      const courier = $('#roamingKelvin');
-      if (courier) {
-        courier.classList.remove('courier-paused');
-        courier.classList.add('courier-leaving');
-        window.setTimeout(() => courier.classList.remove('courier-leaving'), 900);
-      }
-      burstParticles(origin.x, origin.y, 5);
+      $('#roamingKelvin').classList.remove('paused');
+      burstHearts(origin.x, origin.y, 4);
     };
-    if (!reducedMotion && typeof surface.animate === 'function') {
+    if (!reducedMotion && surface.animate) {
       const animation = surface.animate([
         { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(14deg)', opacity: .15 }
-      ], { duration: 520, easing: 'cubic-bezier(.65,0,.85,.25)', fill: 'forwards' });
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(13deg)', opacity: .15 }
+      ], { duration: 510, easing: 'cubic-bezier(.65,0,.85,.25)', fill: 'forwards' });
       animation.onfinish = finish;
     } else finish();
   }
@@ -280,128 +683,403 @@
     if (!letter) return;
     $('#letterPostmark').textContent = kind === 'christmas' ? 'A CHRISTMAS LETTER · HAND-DELIVERED' : 'A NEW YEAR LETTER · HAND-DELIVERED';
     $('#letterDate').textContent = letter.date;
-    $('#deliveryLetterTitle').textContent = letter.title;
-    const body = $('#deliveryLetterBody');
+    $('#letterTitle').textContent = letter.title;
+    const body = $('#letterBody');
     body.replaceChildren();
     letter.paragraphs.forEach((paragraph) => {
       const p = document.createElement('p');
       p.textContent = paragraph;
       body.appendChild(p);
     });
-    const signoff = $('#deliveryLetterSignoff');
-    signoff.replaceChildren();
-    const closing = document.createElement('p');
-    closing.textContent = letter.signoff;
-    signoff.appendChild(closing);
-    const sheet = $('#letterSheet');
-    sheet.scrollTop = 0;
-    animateKeepableFromCourier($('#letterDialog'), sheet);
-    notify(kind === 'christmas' ? 'Kelvin delivered your Christmas letter. 🎄' : 'Kelvin delivered your New Year letter. ✨');
+    const signoff = $('#letterSignoff');
+    signoff.textContent = letter.signoff;
+    $('#letterSheet').scrollTop = 0;
+    animateFromCourier($('#letterDialog'), $('#letterSheet'));
   }
 
-  function closeLetterDialog() {
-    animateKeepableAway($('#letterDialog'), $('#letterSheet'));
+  function closeLetter() { animateBack($('#letterDialog'), $('#letterSheet')); }
+
+  function deliverMemory(memory) {
+    $('#deliveredPhoto').src = './assets/photos/' + memory.file;
+    $('#deliveredPhoto').alt = memory.alt;
+    $('#deliveredCaption').textContent = memory.title + ' — ' + memory.caption;
+    animateFromCourier($('#photoDialog'), $('#deliveredPhoto'));
   }
 
-  function openPhotoDialog() {
-    const memory = MEMORIES[currentMemory];
-    $('#dialogPhoto').src = CONFIG.memoriesDirectory + memory.file;
-    $('#dialogPhoto').alt = memory.alt;
-    $('#dialogCaption').textContent = memory.title + ' — ' + memory.caption;
-    animateKeepableFromCourier($('#photoDialog'), $('#photoDialog'));
-    notify('Kelvin tossed a memory your way. ♡');
+  function closePhoto() { animateBack($('#photoDialog'), $('#deliveredPhoto')); }
+
+  function courierVisit() {
+    const messages = [
+      ['Psst, Lovey!', 'Have you had something to eat and a little water today? I am looking out for you. ♡'],
+      ['Tiny reminder!', 'You do not have to do everything today. One little thing at a time, okay?'],
+      ['I brought a camera!', 'Want to save one lovely little moment from today?'],
+      ['A message from Kelvy', 'Keep a tiny corner of your heart warm for me. I am cheering for you. ♥'],
+      ['Time to rest?', 'If it is getting late, let your shoulders relax and get some good rest.'],
+      ['Just checking in', 'I hope something made you smile today. If not, tomorrow gets another try. ♡']
+    ];
+    const message = messages[courierMessageIndex % messages.length];
+    courierMessageIndex += 1;
+    $('#courierTitle').textContent = message[0];
+    $('#courierMessage').textContent = message[1];
+    animateFromCourier($('#courierDialog'), $('#courierDialog').querySelector('.courier-dialog-kelvin'));
   }
 
-  function closePhotoDialog() {
-    animateKeepableAway($('#photoDialog'), $('#photoDialog'));
+  function closeCourier() {
+    $('#courierDialog').close();
+    $('#roamingKelvin').classList.remove('paused');
   }
 
-  function tapCourier() {
-    const courier = $('#roamingKelvin');
-    if (courier) courier.classList.add('whispering');
-    if (currentScene === 0) {
-      tapKelvin();
-    } else if (currentScene === 1) {
-      const nextLetter = courier.dataset.nextLetter || 'christmas';
-      deliverLetter(nextLetter);
-      courier.dataset.nextLetter = nextLetter === 'christmas' ? 'newyear' : 'christmas';
-    } else if (currentScene === 2) {
-      openPhotoDialog();
+  function bindCaptureAction(action) {
+    if (action === 'water') {
+      closeCourier();
+      notify('Water break, Lovey. A little sip counts. 💧');
+    } else if (action === 'photos') {
+      closeCourier();
+      navigate('today');
+      $('#missionsSection').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    } else if (action === 'letters') {
+      closeCourier();
+      navigate('keepsakes');
+    } else closeCourier();
+  }
+
+  function renderMonthStrip() {
+    const strip = $('#monthStrip');
+    strip.replaceChildren();
+    MONTHS.forEach((month, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'month-mini' + (index + 1 === parseKey(selectedDate).month ? ' active' : '');
+      const label = document.createElement('b');
+      label.textContent = month.slice(0, 3);
+      const note = document.createElement('small');
+      note.textContent = 'MONTH ' + String(index + 1).padStart(2, '0');
+      button.append(label, note);
+      button.addEventListener('click', () => { selectedMonth = index; navigate('calendar'); });
+      strip.appendChild(button);
+    });
+  }
+
+  async function saveJournalFields() {
+    if (isFutureDate(selectedDate)) return;
+    activeEntry.journal = $('#journalText').value;
+    activeEntry.gratitude = $('#gratitudeText').value;
+    activeEntry.kelvinNote = $('#kelvinNote').value;
+    queueSave();
+  }
+
+  function bindEvents() {
+    $$('.nav-item').forEach((button) => button.addEventListener('click', () => navigate(button.dataset.tab)));
+    $$('[data-open-page]').forEach((button) => button.addEventListener('click', () => navigate(button.dataset.openPage)));
+
+    $$('[data-mood]').forEach((button) => button.addEventListener('click', async () => {
+      if (isFutureDate(selectedDate)) return;
+      activeEntry.mood = button.dataset.mood;
+      renderMood();
+      await saveActiveEntry();
+    }));
+
+    ['journalText','gratitudeText','kelvinNote'].forEach((id) => $('#' + id).addEventListener('input', saveJournalFields));
+    $('#saveNoteButton').addEventListener('click', async () => {
+      await saveJournalFields();
+      await saveActiveEntry();
+      notify('A little note, safely tucked away. ♡');
+    });
+
+    $('#previousMonth').addEventListener('click', () => {
+      if (selectedMonth > 0) { selectedMonth -= 1; renderCalendar(); }
+    });
+    $('#nextMonth').addEventListener('click', () => {
+      if (selectedMonth < 11) { selectedMonth += 1; renderCalendar(); }
+    });
+    $('#openSelectedDay').addEventListener('click', () => navigate('today'));
+
+    $('#replayIntro').addEventListener('click', showIntro);
+    $('#beginButton').addEventListener('click', enterApp);
+    $('#skipIntro').addEventListener('click', enterApp);
+
+    $('#roamingKelvin').addEventListener('click', () => {
+      if ($('#letterDialog').open || $('#photoDialog').open || $('#courierDialog').open) return;
+      courierVisit();
+    });
+    $('#courierClose').addEventListener('click', closeCourier);
+    $('#courierDialog').addEventListener('click', (event) => { if (event.target === $('#courierDialog')) closeCourier(); });
+    $('#courierDialog').addEventListener('cancel', (event) => { event.preventDefault(); closeCourier(); });
+    $$('[data-courier-action]').forEach((button) => button.addEventListener('click', () => bindCaptureAction(button.dataset.courierAction)));
+
+    $$('[data-letter]').forEach((button) => button.addEventListener('click', () => deliverLetter(button.dataset.letter)));
+    $('#letterClose').addEventListener('click', closeLetter);
+    $('#letterDialog').addEventListener('click', (event) => { if (event.target === $('#letterDialog')) closeLetter(); });
+    $('#letterDialog').addEventListener('cancel', (event) => { event.preventDefault(); closeLetter(); });
+    $('#letterDialog').addEventListener('close', () => $('#roamingKelvin').classList.remove('paused'));
+
+    $('#photoClose').addEventListener('click', closePhoto);
+    $('#photoDialog').addEventListener('click', (event) => { if (event.target === $('#photoDialog')) closePhoto(); });
+    $('#photoDialog').addEventListener('cancel', (event) => { event.preventDefault(); closePhoto(); });
+    $('#photoDialog').addEventListener('close', () => $('#roamingKelvin').classList.remove('paused'));
+
+    $('#reminderToggle').setAttribute('aria-pressed', String(remindersEnabled));
+    $('#reminderToggle').querySelector('b').textContent = remindersEnabled ? 'ON' : 'OFF';
+    $('#reminderToggle').addEventListener('click', () => {
+      remindersEnabled = !remindersEnabled;
+      localStorage.setItem('hb-2027-reminders', String(remindersEnabled));
+      updateReminderToggle();
+      if (remindersEnabled) {
+        notify('Kelvin will send gentle pop-ins while the companion is open. ♡');
+        scheduleReminder();
+      } else {
+        window.clearTimeout(reminderTimer);
+        notify('Gentle pop-ins are paused.');
+      }
+    });
+
+    $('#exportBackup').addEventListener('click', exportBackup);
+    $('#importBackup').addEventListener('change', importBackup);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshTodayDate();
+      if (document.visibilityState === 'hidden') window.clearTimeout(reminderTimer);
+      else scheduleReminder();
+    });
+    window.addEventListener('focus', refreshTodayDate);
+    window.addEventListener('resize', () => {
+      // The roaming character uses CSS viewport coordinates and adapts automatically.
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if ($('#letterDialog').open) closeLetter();
+        if ($('#photoDialog').open) closePhoto();
+        if ($('#courierDialog').open) closeCourier();
+      }
+    });
+  }
+
+  function updateReminderToggle() {
+    const toggle = $('#reminderToggle');
+    toggle.setAttribute('aria-pressed', String(remindersEnabled));
+    toggle.querySelector('b').textContent = remindersEnabled ? 'ON' : 'OFF';
+  }
+
+  function scheduleReminder() {
+    window.clearTimeout(reminderTimer);
+    if (!remindersEnabled || document.visibilityState !== 'visible') return;
+    reminderTimer = window.setTimeout(() => {
+      if (!remindersEnabled || document.visibilityState !== 'visible') return;
+      const prompts = [
+        'A tiny water break, Lovey. 💧',
+        'Have you had something nourishing to eat? 🍓',
+        'Unclench your shoulders and stretch a little. 🌷',
+        'A little screen break might feel nice. ♡',
+        'When you are ready, start winding down for a restful night. 🌙'
+      ];
+      const hour = Number(new Intl.DateTimeFormat('en-PH', { timeZone: TIME_ZONE, hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+      const index = hour < 11 ? 0 : hour < 14 ? 1 : hour < 18 ? 2 : hour < 21 ? 3 : 4;
+      notify(prompts[index], 5000);
+      scheduleReminder();
+    }, 45 * 60 * 1000);
+  }
+
+  function showIntro() {
+    $('#appShell').hidden = true;
+    $('#roamingKelvin').hidden = true;
+    $('#rocketIntro').hidden = false;
+    const rocket = $('#introRocket');
+    rocket.style.animation = 'none';
+    void rocket.offsetWidth;
+    rocket.style.animation = '';
+  }
+
+  function enterApp() {
+    $('#rocketIntro').hidden = true;
+    $('#appShell').hidden = false;
+    $('#roamingKelvin').hidden = false;
+    localStorage.setItem('hb-2027-intro-seen', 'true');
+    burstHearts(window.innerWidth * .5, window.innerHeight * .5, 13);
+    refreshTodayDate();
+    scheduleReminder();
+  }
+
+  async function refreshTodayDate() {
+    const fresh = getTodayKey();
+    if (fresh !== todayKey) {
+      const previous = todayKey;
+      todayKey = fresh;
+      if (!selectedDate || selectedDate === previous) {
+        selectedDate = fresh;
+        selectedMonth = parseKey(fresh).month - 1;
+        await loadDate(fresh);
+        notify('A brand-new day in your orbit. Good morning, Lovey. ♡', 3600);
+      }
+      scheduleMidnight();
+    } else if (!todayKey) {
+      todayKey = fresh;
+      selectedDate = fresh;
+      selectedMonth = parseKey(fresh).month - 1;
+      await loadDate(fresh);
+      scheduleMidnight();
     } else {
-      notify(currentScene === 3 ? 'My longest letter is waiting just ahead. ❤️' : 'I am carrying every memory with me. Tap a letter or photograph and I will bring it to you. ♡');
+      renderToday();
+      scheduleMidnight();
     }
   }
 
-  function updateNewYearStatus() {
-    const localDate = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).format(new Date());
-    const label = $('#newYearStatus');
-    if (!label) return;
-    label.innerHTML = localDate >= '2027-01-01'
-      ? '<small>THE NEW YEAR IS HERE</small><strong>2027</strong><span>A new chapter begins today. ✦</span>'
-      : '<small>COUNTING DOWN TO A NEW CHAPTER</small><strong>2027</strong><span>May the year ahead be kind to you. ✦</span>';
-  }
-
-  function installEvents() {
-    $$('[data-next]').forEach((button) => button.addEventListener('click', () => navigate(currentScene + 1)));
-    $$('[data-prev]').forEach((button) => button.addEventListener('click', () => navigate(currentScene - 1)));
-    dockSteps.forEach((button) => button.addEventListener('click', () => navigate(Number(button.dataset.go))));
-    $('#openTransmission').addEventListener('click', () => navigate(1));
-    $('#arrivalKelvin').addEventListener('click', tapKelvin);
-    $('#replayArrival').addEventListener('click', replayArrival);
-    $('#restartMission').addEventListener('click', () => { navigate(0); replayArrival(); });
-    $('#memoryPrev').addEventListener('click', () => { currentMemory = (currentMemory + MEMORIES.length - 1) % MEMORIES.length; renderMemory(); });
-    $('#memoryNext').addEventListener('click', () => { currentMemory = (currentMemory + 1) % MEMORIES.length; renderMemory(); });
-    $('#openMemory').addEventListener('click', openPhotoDialog);
-    $('#photoClose').addEventListener('click', closePhotoDialog);
-    $('#photoDialog').addEventListener('click', (event) => { if (event.target === $('#photoDialog')) closePhotoDialog(); });
-    $('#letterClose').addEventListener('click', closeLetterDialog);
-    $('#letterDialog').addEventListener('click', (event) => { if (event.target === $('#letterDialog')) closeLetterDialog(); });
-    $('[data-deliver-letter]').forEach((button) => button.addEventListener('click', () => deliverLetter(button.dataset.deliverLetter)));
-    $('#roamingKelvin').addEventListener('click', tapCourier);
-    $('#letterDialog').addEventListener('close', () => $('#roamingKelvin').classList.remove('courier-paused'));
-
-    $('#letterDialog').addEventListener('cancel', (event) => { event.preventDefault(); closeLetterDialog(); });
-    $('#photoDialog').addEventListener('cancel', (event) => { event.preventDefault(); closePhotoDialog(); });
-    $('#photoDialog').addEventListener('close', () => $('#roamingKelvin').classList.remove('courier-paused'));
-    $('#timeButton').addEventListener('click', () => {
-      const response = $('#timeResponse');
-      const open = response.hidden;
-      response.hidden = !open;
-      $('#timeButton').setAttribute('aria-expanded', String(open));
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && $('#photoDialog').open) closePhotoDialog();
-      if (event.key === 'Escape' && $('#letterDialog').open) closeLetterDialog();
-      if (event.key === 'ArrowRight' && currentScene < 4) navigate(currentScene + 1);
-      if (event.key === 'ArrowLeft' && currentScene > 0) navigate(currentScene - 1);
-    });
-    let startX = 0;
-    $('#memoryFrame').addEventListener('touchstart', (event) => { startX = event.changedTouches[0].clientX; }, { passive: true });
-    $('#memoryFrame').addEventListener('touchend', (event) => {
-      const delta = event.changedTouches[0].clientX - startX;
-      if (Math.abs(delta) > 55) {
-        currentMemory = (currentMemory + (delta < 0 ? 1 : MEMORIES.length - 1)) % MEMORIES.length;
-        renderMemory();
+  function scheduleMidnight() {
+    window.clearTimeout(midnightTimer);
+    const p = manilaParts();
+    const nextManilaMidnightUtc = Date.UTC(p.year, p.month - 1, p.day + 1) - (8 * 60 * 60 * 1000);
+    const delay = Math.max(1000, nextManilaMidnightUtc - Date.now() + 700);
+    midnightTimer = window.setTimeout(async () => {
+      const previous = todayKey;
+      todayKey = getTodayKey();
+      if (selectedDate === previous || !selectedDate) {
+        selectedDate = todayKey;
+        selectedMonth = parseKey(todayKey).month - 1;
+        await loadDate(todayKey);
+        notify('A brand-new day in your orbit. Good morning, Lovey. ♡', 3600);
+      } else {
+        renderCalendar();
       }
-    }, { passive: true });
+      scheduleMidnight();
+    }, delay);
   }
 
-  buildFilmstrip();
-  renderMemory();
-  updateNewYearStatus();
-  installEvents();
-  navigate(0);
-
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { scope: './' })
-        .catch(() => notify('The companion is ready online. Offline caching is unavailable in this browser.'));
-    }, { once: true });
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
   }
 
-  window.setTimeout(() => {
-    if (!reducedMotion) burstParticles(window.innerWidth * 0.66, window.innerHeight * 0.58, 10);
-  }, 2500);
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const match = parts[0].match(/:(.*?);/);
+    const mime = match ? match[1] : 'application/octet-stream';
+    const binary = atob(parts[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  async function exportBackup() {
+    const button = $('#exportBackup');
+    button.disabled = true;
+    $('#backupStatus').textContent = 'Gathering your saved days and original photographs…';
+    try {
+      const entries = await dbGetAll();
+      const serializable = [];
+      for (const entry of entries) {
+        const photos = {};
+        for (const [slot, photo] of Object.entries(entry.photos || {})) {
+          photos[slot] = {
+            dataUrl: await blobToDataUrl(photo.blob),
+            name: photo.name || slot,
+            caption: photo.caption || '',
+            type: photo.type || (photo.blob && photo.blob.type) || 'image/jpeg'
+          };
+        }
+        serializable.push({ ...entry, photos });
+      }
+      const backup = {
+        format: 'project-heartbound-365-backup',
+        version: 1, year: YEAR, timeZone: TIME_ZONE,
+        exportedAt: new Date().toISOString(), entries: serializable
+      };
+      const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Heartbound-2027-My-Memories-Backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      $('#backupStatus').textContent = entries.length + ' saved day(s) exported. Keep this file somewhere safe.';
+    } catch (error) {
+      $('#backupStatus').textContent = 'Backup could not be created. Try fewer or smaller photos.';
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function importBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    $('#backupStatus').textContent = 'Reading your backup…';
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (parsed.format !== 'project-heartbound-365-backup' || parsed.year !== YEAR || !Array.isArray(parsed.entries)) {
+        throw new Error('This is not a Heartbound 2027 backup.');
+      }
+      const existing = await dbGetAll();
+      const merged = new Map(existing.map((entry) => [entry.date, entry]));
+      parsed.entries.forEach((entry) => {
+        if (!/^2027-\d{2}-\d{2}$/.test(entry.date)) return;
+        const photos = {};
+        Object.entries(entry.photos || {}).forEach(([slot, photo]) => {
+          if (photo && photo.dataUrl) photos[slot] = {
+            blob: dataUrlToBlob(photo.dataUrl), name: photo.name || slot,
+            caption: photo.caption || '', type: photo.type || 'image/jpeg'
+          };
+          else if (photo && photo.blob instanceof Blob) photos[slot] = photo;
+        });
+        merged.set(entry.date, { ...defaultEntry(entry.date), ...entry, photos });
+      });
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(ENTRY_STORE, 'readwrite');
+        const store = tx.objectStore(ENTRY_STORE);
+        merged.forEach((entry) => store.put(entry));
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+      await refreshEntryCache();
+      await loadDate(selectedDate || todayKey);
+      $('#backupStatus').textContent = 'Your backup has been restored. Your saved days and original photos are back. ♡';
+    } catch (error) {
+      $('#backupStatus').textContent = 'That backup could not be restored. Please choose a valid Heartbound backup.';
+    } finally {
+      event.target.value = '';
+    }
+  }
+
+  async function initialize() {
+    todayKey = getTodayKey();
+    selectedDate = todayKey;
+    selectedMonth = parseKey(todayKey).month - 1;
+    try {
+      await openDB();
+      await refreshEntryCache();
+      await loadDate(todayKey);
+    } catch (error) {
+      markSaving('PRIVATE STORAGE UNAVAILABLE');
+      notify('Please open Heartbound in a recent version of Safari or Chrome to keep your diary.');
+    }
+    renderMemoryGallery();
+    renderMonthStrip();
+    bindEvents();
+    updateReminderToggle();
+    const seen = localStorage.getItem('hb-2027-intro-seen') === 'true';
+    if (seen) {
+      $('#rocketIntro').hidden = true;
+      $('#appShell').hidden = false;
+      $('#roamingKelvin').hidden = false;
+    } else {
+      $('#rocketIntro').hidden = false;
+      $('#appShell').hidden = true;
+      $('#roamingKelvin').hidden = true;
+    }
+    scheduleMidnight();
+    scheduleReminder();
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch(() => notify('The companion is ready online. Offline caching is unavailable in this browser.'));
+      }, { once: true });
+    }
+  }
+
+  initialize();
 })();

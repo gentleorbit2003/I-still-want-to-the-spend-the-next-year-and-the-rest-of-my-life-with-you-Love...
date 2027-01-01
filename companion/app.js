@@ -1056,6 +1056,7 @@
     todayKey = getTodayKey();
     selectedDate = todayKey;
     selectedMonth = parseKey(todayKey).month - 1;
+    activeEntry = defaultEntry(todayKey);
     try {
       await openDB();
       await refreshEntryCache();

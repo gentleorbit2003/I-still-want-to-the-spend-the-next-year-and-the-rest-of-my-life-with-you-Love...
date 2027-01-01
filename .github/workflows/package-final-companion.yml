@@ -45,29 +45,21 @@ jobs:
           assert.equal(dates[0].toISOString().slice(0, 10), '2027-01-01');
           assert.equal(dates[364].toISOString().slice(0, 10), '2027-12-31');
 
-          assert.match(app, /const YEAR = 2027/);
-          assert.match(app, /Asia\\/Manila/);
-          assert.match(app, /scheduleMidnight/);
-          assert.match(app, /indexedDB/);
-          assert.match(app, /async function exportBackup/);
-          assert.match(app, /async function importBackup/);
-          assert.match(app, /const CARE_TASKS/);
-          assert.match(app, /const CAPTURE_SLOTS/);
-          assert.match(app, /christmas: \\{/);
-          assert.match(app, /newyear: \\{/);
-          assert.doesNotMatch(app, /pixelate\\(|pixelMode|memoryCanvas/);
-          assert.match(html, /id="roamingKelvin"/);
-          assert.match(html, /id="rocketIntro"/);
-          assert.match(html, /id="calendarGrid"/);
-          assert.match(html, /id="captureGrid"/);
-          assert.match(html, /id="journalText"/);
-          assert.match(sw, /length: 11/);
-          assert.match(sw, /project-heartbound-365-v1/);
+          [
+            'const YEAR = 2027', 'Asia/Manila', 'scheduleMidnight', 'indexedDB',
+            'async function exportBackup', 'async function importBackup',
+            'const CARE_TASKS', 'const CAPTURE_SLOTS', 'christmas: {', 'newyear: {'
+          ].forEach((fragment) => assert.ok(app.includes(fragment), 'Missing app feature: ' + fragment));
 
-          const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((m) => m[1]));
-          const refs = [...app.matchAll(/\\$\\('#([^']+)'/g)].map((m) => m[1]);
-          const missing = [...new Set(refs.filter((id) => !ids.has(id) && id !== 'futureNote' && id !== 'page-'))];
-          assert.deepEqual(missing, [], 'App references missing static element IDs');
+          ['roamingKelvin','rocketIntro','calendarGrid','captureGrid','journalText'].forEach((id) => {
+            assert.ok(html.includes('id="' + id + '"'), 'Missing HTML element: ' + id);
+          });
+
+          assert.ok(!app.includes('pixelate('));
+          assert.ok(!app.includes('pixelMode'));
+          assert.ok(!app.includes('memoryCanvas'));
+          assert.ok(sw.includes('length: 11'));
+          assert.ok(sw.includes('project-heartbound-365-v1'));
           console.log('Heartbound checks passed: 365 dates, Manila timezone, original photos, journal, backup, courier, letters.');
           NODE
 

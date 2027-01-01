@@ -1,21 +1,27 @@
 'use strict';
 
-const CACHE_NAME = 'kelvin-holiday-transmission-v6';
-const PHOTOS = Array.from({ length: 11 }, (_, index) =>
+const CACHE_NAME = 'project-heartbound-365-v1';
+const PHOTO_FILES = Array.from({ length: 11 }, (_, index) =>
   './assets/photos/photo-' + String(index + 1).padStart(2, '0') + '.webp'
 );
-const LOCAL_FILES = [
-  './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
-  './assets/kelvin-run.png', './assets/kelvin-heart-offer.gif', './assets/kelvin-heart-hug.gif',
-  './assets/icon-192.png', './assets/icon-512.png', './assets/apple-touch-icon.png',
-  ...PHOTOS
+const APP_FILES = [
+  './',
+  './index.html',
+  './styles.css',
+  './app.js',
+  './manifest.webmanifest',
+  './assets/kelvin-run.png',
+  './assets/kelvin-heart-offer.gif',
+  './assets/kelvin-heart-hug.gif',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/apple-touch-icon.png',
+  ...PHOTO_FILES
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(LOCAL_FILES))
-      .catch(() => undefined)
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES))
   );
   self.skipWaiting();
 });
@@ -23,7 +29,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => (key.startsWith('kelvin-holiday-transmission-') || key.startsWith('kelvin-lovey-holiday-')) && key !== CACHE_NAME)
+      keys.filter((key) => key.startsWith('project-heartbound-') && key !== CACHE_NAME)
         .map((key) => caches.delete(key))
     ))
   );
@@ -41,8 +47,10 @@ self.addEventListener('fetch', (event) => {
         if (response && response.ok) cache.put(event.request, response.clone());
         return response;
       } catch (error) {
-        const fallback = await cache.match('./index.html');
-        if (fallback) return fallback;
+        if (event.request.mode === 'navigate') {
+          const fallback = await cache.match('./index.html');
+          if (fallback) return fallback;
+        }
         throw error;
       }
     })

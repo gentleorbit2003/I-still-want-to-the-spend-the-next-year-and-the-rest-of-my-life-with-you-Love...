@@ -289,3 +289,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .roaming-kelvin{animation:none;left:8px;top:77%}
 }
+
+.return-today{display:inline-flex;margin-top:9px;padding:6px 9px;border:1px solid #e7b1cc5c;border-radius:16px;background:#392b45;color:#f7d7e7;font-size:7px;font-weight:900;letter-spacing:.11em;cursor:pointer}
+.calendar-empty{aspect-ratio:1/1;display:block}
+@media(prefers-reduced-motion:reduce){.intro-rocket{animation:none;opacity:.5}.intro-kelvin{animation:none;opacity:1}}

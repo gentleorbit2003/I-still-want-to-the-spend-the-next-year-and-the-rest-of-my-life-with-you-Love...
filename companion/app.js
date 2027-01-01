@@ -374,7 +374,6 @@
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*';
-      input.setAttribute('capture', 'environment');
       input.disabled = future;
       input.addEventListener('change', async () => {
         const file = input.files && input.files[0];

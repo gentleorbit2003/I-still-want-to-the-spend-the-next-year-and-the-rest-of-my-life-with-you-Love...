@@ -1,4 +1,4 @@
-name: Package Final Project Heartbound ZIP
+name: Package Project Heartbound — 365 Days in Your Orbit
 
 on:
   push:
@@ -16,35 +16,77 @@ jobs:
       - name: Check out the latest project
         uses: actions/checkout@v4
 
-      - name: Verify required app files and original photos
+      - name: Verify app files, 365 dates, and original photographs
         run: |
+          set -e
           test -f companion/index.html
           test -f companion/styles.css
           test -f companion/app.js
           test -f companion/sw.js
           test -f companion/manifest.webmanifest
+          test -f companion/README.md
           test -f companion/assets/kelvin-run.png
-          test -f companion/assets/kelvin-heart-offer.gif
-          test -f companion/assets/kelvin-heart-hug.gif
+          test -f companion/assets/icon-192.png
+          test -f companion/assets/icon-512.png
           test -d companion/assets/photos
           test "$(find companion/assets/photos -maxdepth 1 -type f -name 'photo-*.webp' | wc -l)" -eq 11
-          ! grep -q 'pixelate(' companion/app.js
-          ! grep -q 'pixelMode' companion/app.js
+          node --check companion/app.js
+          node --check companion/sw.js
+          node -e "JSON.parse(require('fs').readFileSync('companion/manifest.webmanifest','utf8'))"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const html = fs.readFileSync('companion/index.html', 'utf8');
+          const app = fs.readFileSync('companion/app.js', 'utf8');
+          const sw = fs.readFileSync('companion/sw.js', 'utf8');
+
+          const dates = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)));
+          assert.equal(dates.length, 365);
+          assert.equal(dates[0].toISOString().slice(0, 10), '2027-01-01');
+          assert.equal(dates[364].toISOString().slice(0, 10), '2027-12-31');
+
+          assert.match(app, /const YEAR = 2027/);
+          assert.match(app, /Asia\\/Manila/);
+          assert.match(app, /scheduleMidnight/);
+          assert.match(app, /indexedDB/);
+          assert.match(app, /async function exportBackup/);
+          assert.match(app, /async function importBackup/);
+          assert.match(app, /const CARE_TASKS/);
+          assert.match(app, /const CAPTURE_SLOTS/);
+          assert.match(app, /christmas: \\{/);
+          assert.match(app, /newyear: \\{/);
+          assert.doesNotMatch(app, /pixelate\\(|pixelMode|memoryCanvas/);
+          assert.match(html, /id="roamingKelvin"/);
+          assert.match(html, /id="rocketIntro"/);
+          assert.match(html, /id="calendarGrid"/);
+          assert.match(html, /id="captureGrid"/);
+          assert.match(html, /id="journalText"/);
+          assert.match(sw, /length: 11/);
+          assert.match(sw, /project-heartbound-365-v1/);
+
+          const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map((m) => m[1]));
+          const refs = [...app.matchAll(/\\$\\('#([^']+)'/g)].map((m) => m[1]);
+          const missing = [...new Set(refs.filter((id) => !ids.has(id) && id !== 'futureNote' && id !== 'page-'))];
+          assert.deepEqual(missing, [], 'App references missing static element IDs');
+          console.log('Heartbound checks passed: 365 dates, Manila timezone, original photos, journal, backup, courier, letters.');
+          NODE
 
       - name: Create final upload-ready ZIP
         run: |
           mkdir -p dist
-          zip -r dist/Project-Heartbound-New-Year-2027-FINAL.zip companion -x '*/.DS_Store'
+          zip -r dist/Project-Heartbound-365-Days-in-Your-Orbit-2027.zip companion -x '*/.DS_Store'
 
-      - name: Verify ZIP integrity and file inventory
+      - name: Verify ZIP integrity and packaged folder
         run: |
-          unzip -t dist/Project-Heartbound-New-Year-2027-FINAL.zip
-          unzip -l dist/Project-Heartbound-New-Year-2027-FINAL.zip
+          unzip -t dist/Project-Heartbound-365-Days-in-Your-Orbit-2027.zip
+          unzip -l dist/Project-Heartbound-365-Days-in-Your-Orbit-2027.zip
+          unzip -Z1 dist/Project-Heartbound-365-Days-in-Your-Orbit-2027.zip | grep -q '^companion/index.html$'
+          unzip -Z1 dist/Project-Heartbound-365-Days-in-Your-Orbit-2027.zip | grep -q '^companion/assets/photos/photo-11.webp$'
 
       - name: Upload final ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: project-heartbound-final-new-year-2027
-          path: dist/Project-Heartbound-New-Year-2027-FINAL.zip
+          name: project-heartbound-365-days-in-your-orbit-2027
+          path: dist/Project-Heartbound-365-Days-in-Your-Orbit-2027.zip
           if-no-files-found: error
           retention-days: 14

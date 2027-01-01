@@ -439,6 +439,7 @@
     $('#todayHeading').textContent = (future ? 'A little day ahead, Lovey.' : isToday ? greeting + ', Lovey.' : 'A little look back, Lovey.');
     $('#todayDate').textContent = formatDate(selectedDate);
     $('#dayCounter').textContent = 'DAY ' + String(day).padStart(3, '0') + ' OF 365';
+    $('#returnToday').hidden = isToday;
     $('#heroOverline').textContent = future ? 'A LITTLE PREVIEW OF WHAT IS WAITING' : MONTHS[p.month - 1].toUpperCase() + ' · ' + MONTH_THEMES[p.month - 1].toUpperCase();
     $('#dailyGreeting').innerHTML = future ? 'A lovely day<br><em>is waiting for you.</em>' : 'One little day.<br><em>A hundred lovely possibilities.</em>';
     $('#dailyWhisper').textContent = future
@@ -476,6 +477,7 @@
     markSaving('SAVING…');
     try {
       await dbPut(activeEntry);
+      calendarEntryCache.set(activeEntry.date, activeEntry);
       markSaving('SAVED ON THIS DEVICE');
       renderCalendar();
       const entries = await dbGetAll();
@@ -540,8 +542,8 @@
       if (key === selectedDate) button.classList.add('selected');
       const entry = calendarEntryCache.get(key);
       if (entry && hasContent(entry)) button.classList.add('has-entry');
-      button.disabled = isFutureDate(key);
-      button.setAttribute('aria-label', formatDate(key) + (button.disabled ? ', coming soon' : ''));
+      button.disabled = false;
+      button.setAttribute('aria-label', formatDate(key) + (isFutureDate(key) ? ', coming soon' : ''));
       button.addEventListener('click', async () => {
         await loadDate(key);
         navigate('today');
@@ -793,6 +795,11 @@
       if (selectedMonth < 11) { selectedMonth += 1; renderCalendar(); }
     });
     $('#openSelectedDay').addEventListener('click', () => navigate('today'));
+    $('#returnToday').addEventListener('click', async () => {
+      selectedMonth = parseKey(todayKey).month - 1;
+      await loadDate(todayKey);
+      navigate('today');
+    });
 
     $('#replayIntro').addEventListener('click', showIntro);
     $('#beginButton').addEventListener('click', enterApp);

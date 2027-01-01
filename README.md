@@ -1,20 +1,7 @@
-# Kelvin's Holiday Transmission for Lovey ❤️🚀
+# Project Heartbound — 365 Days in Your Orbit ❤️
 
-A personal, immersive Christmas 2026 + New Year 2027 companion by Kelvin.
+The 2027 daily companion for Lovey lives in **[`companion/`](./companion/)**.
 
-## Start here
+Open [the companion README](./companion/README.md) for the complete feature guide, privacy and backup notes, and GitHub Pages / iPhone installation instructions.
 
-The complete experience is inside **[`companion/`](companion/)**. It is a full-screen, five-scene iPhone web app with:
-- A cinematic rocket entrance and transparent animated Kelvin character.
-- Christmas and New Year greetings.
-- Eleven shared photographs, with original and browser-generated pixel views.
-- A substantial personal letter.
-- A romantic second-chance question with Facebook and Messenger links.
-
-**All required photos, animations, and icons are inside `companion/assets/`.** There is no separate root-level `assets` folder to upload.
-
-After enabling GitHub Pages from `main` and `/(root)`, open:
-
-`https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/companion/`
-
-See [companion/README.md](companion/README.md) for the complete publishing and iPhone installation guide.
+All 365 days from January 1 through December 31, 2027 are generated automatically using the Asia/Manila timezone. Daily checklists, journal entries, and Lovey's uploaded postcards are stored locally on her device and can be exported as a private backup.
